@@ -22,4 +22,4 @@ una sagoma), comportamento di gruppo a campi di flusso.
 ## Misure
 | Data | Dispositivo | Scena | Creature | fps (95%) | Note |
 |---|---|---|---|---|---|
-| — | — | — | — | — | In attesa della prima prova di Leo sull'iPhone e sul Mac |
+| 2026-12-15 | iPhone di Leo, Safari, in carica | Prova automatica, versione 1 | 50.001 (40.000 guardie) | 97% sopra 30; 37 fps medi | WebGPU. Ha retto anche l'ultimo gradino: il limite vero non è ancora trovato. Modelli semplicissimi, nessuna logica di gioco né rete |

@@ -24,6 +24,23 @@
         <button id="auto" type="button" class="primario">Prova automatica</button>
       </div>
       <p id="esito" role="status" aria-live="polite"></p>
+      <button id="invita" type="button" class="largo">Invita amici (prova di rete)</button>
+      <div id="rete" hidden>
+        <h2>Rete <span id="modo"></span></h2>
+        <dl>
+          <div><dt>Giocatori</dt><dd id="giocatori">1 di 6</dd></div>
+          <div><dt>Dati</dt><dd id="dati">…</dd></div>
+          <div><dt>Ritardo</dt><dd id="ritardo">…</dd></div>
+        </dl>
+        <div id="invito" hidden>
+          <input id="link" type="text" readonly aria-label="Link di invito" />
+          <div class="comandi">
+            <button id="condividi" type="button" class="primario">Condividi il link</button>
+            <button id="cambia-modo" type="button">Cambia modo</button>
+          </div>
+        </div>
+      </div>
+      <p id="stato-rete" role="status" aria-live="polite"></p>
     </section>
 
     <script type="module" src="/src/prova-eserciti/main.ts"></script>

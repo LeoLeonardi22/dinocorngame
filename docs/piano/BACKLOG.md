@@ -25,8 +25,8 @@ Stati: ✅ fatto · ▶ prossimo · ○ in fila · 👤 serve una scelta di Leo 
 |---|---|---|
 | ✅ | Progetto TypeScript + Vite + Three.js (WebGPU con ripiego WebGL 2) in `app/`, accanto al prototipo | Il prototipo resta giocabile finché la fetta verticale non lo sostituisce |
 | ▶ | Scena di prova: fatta (`prova-eserciti/`); manca la misura di Leo sull'iPhone e sul Mac. Animazione ancora calcolata sul processore: se non regge, si sposta sulla GPU | Misure sul Mac e sull'iPhone di Leo |
-| ○ | Prova di rete: due browser, un host che simula, l'altro che riceve lo stato a gruppi | WebRTC; misura dei dati al secondo |
-| ○ | Stessa prova, ridotta, in Godot 4.7 | Solo per confronto |
+| ▶ | Prova di rete: fatta (bottone "Invita amici", due modi a confronto, test in due schede); manca la prova di Leo con più telefoni | `../tecnica/MULTIGIOCATORE.md` |
+| ✅ | Confronto con Godot: non serve, deciso da Leo il 2026-12-15 | |
 | ○ | Una creatura "eroe" a piena definizione da RPG, per verificare qualità del modello e costo sull'iPhone | Catena da provare: scheda della creatura con Midjourney (Leo), modello di base da immagine a 3D, rifinitura in Blender (`../tecnica/ARCHITETTURA.md`) |
 | ✅ | Test Playwright con screenshot e la domanda "si vede, si capisce?" (`app/tests/`) | Anche in automatico su GitHub |
-| 👤 | Scelta del motore, con i numeri della prova | Leo |
+| ✅ | Scelta del motore: web, TypeScript + Three.js (Leo, 2026-12-15) | |

@@ -20,3 +20,4 @@ cancellano. Il riassunto da leggere è `DECISIONI_ATTIVE.md`.
 | 2026-12-15 | Tavolozza dalle tre immagini di riferimento; superati i neon del prototipo v1 | Coerenza con i riferimenti | Leo |
 | 2026-12-15 | Le guardie convertite si trasformano del tutto: della divisa non resta niente | Scelta di stile | Leo |
 | 2026-12-15 | DinoCorn non deve mai sembrare un gioco di draghi | Identità: ali piumate, corno da unicorno, niente fuoco | Leo |
+| 2026-12-15 | Motore confermato: web, TypeScript + Three.js; niente confronto con Godot | L'iPhone di Leo ha retto 50.001 creature al 97% sopra 30 fps con WebGPU (`../tecnica/PRESTAZIONI.md`) | Leo |

@@ -55,6 +55,15 @@ button.primario { flex: 1; font-size: 15px; font-weight: 700; background: var(--
 button:focus-visible { outline: 2px solid var(--c-acqua); outline-offset: 2px; }
 #esito { margin: var(--space-2) 0 0; font-size: 14px; min-height: 1.2em; }
 
+h2 { margin: var(--space-3) 0 var(--space-1); font-size: 14px; color: var(--c-oro); }
+h2 span { color: var(--c-lavanda); font-weight: 400; }
+h2 span::before { content: "· "; }
+#invito button { font-size: 14px; }
+button.largo { width: 100%; margin-top: var(--space-2); font-size: 14px; }
+button:disabled { opacity: 0.4; }
+#link { width: 100%; margin: var(--space-2) 0; padding: var(--space-2); border-radius: var(--raggio); border: 1px solid var(--c-cristallo); background: var(--c-notte); color: var(--c-perla); font-size: 12px; }
+#stato-rete { margin: var(--space-1) 0 0; font-size: 12px; color: var(--c-lavanda); min-height: 1em; }
+
 /* Telefono in verticale: pannello compatto, così l'esercito resta visibile. */
 @media (max-width: 600px) {
   .pannello { padding: var(--space-2) var(--space-3); width: auto; right: max(var(--space-3), env(safe-area-inset-right)); }

@@ -27,6 +27,16 @@ Stati: ✅ fatto · ▶ prossimo · ○ in fila · 👤 serve una scelta di Leo 
 | ✅ | Scena di prova: 50.001 creature sull'iPhone di Leo, 97% sopra 30 fps, WebGPU (2026-12-15) | Il limite vero non è ancora trovato | Misure sul Mac e sull'iPhone di Leo |
 | ✅ | Prova di rete: 3 giocatori, 0,4 kB/s, 21 ms (Leo, 2026-12-15) | Da riprovare con 6 e fuori dalla stessa wifi |
 | ✅ | Confronto con Godot: non serve, deciso da Leo il 2026-12-15 | |
-| ◐ | Una creatura "eroe" a piena definizione da RPG, per verificare qualità del modello e costo sull'iPhone | Prima versione fatta solo con script (`3dmodels/eroe/dinocorn_alato.py`), nella prova eserciti al posto del segnaposto. Da giudicare: qualità (Leo) e costo sull'iPhone |
+| ✅ | Una creatura "eroe" da RPG, per verificare qualità del modello e costo sull'iPhone | Fatta solo con script (`3dmodels/eroe/dinocorn_alato.py`); Leo l'ha provata sul telefono: va bene (2026-12-15) |
 | ✅ | Test Playwright con screenshot e la domanda "si vede, si capisce?" (`app/tests/`) | Anche in automatico su GitHub |
 | ✅ | Scelta del motore: web, TypeScript + Three.js (Leo, 2026-12-15) | |
+
+## 4. Fase 3 — fetta verticale del livello 1
+| | Cosa | Note |
+|---|---|---|
+| ✅ | Pacchetto 1: scelta della creatura, deserto, sound system, 2 dinosauri e 2 unicorni contro 4 guardie, bolle e stelline, conversione in drag queen, ragazzo con harness, hippie; vittoria e sconfitta; levetta e tasto magia | `livello-1/` (sorgente `app/livello-1/`, `app/src/livello1/`, regole in `app/src/nucleo/livello.ts`); modelli da `3dmodels/famiglia/livello1.py`. Test: `app/tests/livello-1.test.mjs` |
+| ▶ | Prova di Leo sul telefono del pacchetto 1 | Si capisce cosa fare? I comandi sono comodi? |
+| ○ | Suoni e musica che cresce con la festa | Agente `audio` |
+| ○ | HUD e schermate disegnati da Leo in Figma | Agente `ux-ui` |
+| ○ | Sala d'attesa con link e tempo limite, gioco in due | Riusa la rete della prova (`app/src/rete/`) |
+| ○ | Prova con un amico che non conosce il gioco | Cancello della fase 3 |

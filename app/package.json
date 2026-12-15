@@ -5,9 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite build -c vite.livello.config.ts",
     "preview": "vite preview --host",
-    "test": "node tests/prova-eserciti.test.mjs && node tests/prova-rete.test.mjs"
+    "test": "node tests/prova-eserciti.test.mjs && node tests/prova-rete.test.mjs && node tests/livello-1.test.mjs",
+    "dev:livello": "vite --host -c vite.livello.config.ts"
   },
   "dependencies": {
     "peerjs": "^1.5.5",

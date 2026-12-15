@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#2a1840" />
+    <title>DinoCorn · Livello 1</title>
+  </head>
+  <body>
+    <canvas id="scena" aria-label="Il deserto della festa: la tua creatura, il sound system e le guardie che arrivano"></canvas>
+
+    <!-- HUD: in alto, piccolo, per non coprire la scena -->
+    <header class="hud" hidden>
+      <div class="festa" aria-label="Il sound system">
+        <span class="etichetta">Festa</span>
+        <div class="barra" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-label="Quanto è intero il sound system"><i id="festa"></i></div>
+      </div>
+      <p class="conteggio" aria-live="polite"><span id="convertite">0</span> di <span id="totale">4</span> guardie convertite</p>
+    </header>
+    <p id="aiuto" class="aiuto" hidden>Muoviti con <kbd>W A S D</kbd> o le frecce · magia con la <kbd>barra spaziatrice</kbd></p>
+
+    <!-- Comandi a tocco: levetta a sinistra, tasto della magia a destra -->
+    <div id="tocco" class="tocco" hidden>
+      <div id="zona-levetta" class="zona-levetta" aria-label="Levetta: trascina per muoverti">
+        <div id="levetta" class="levetta"><div id="pomello" class="pomello"></div></div>
+      </div>
+      <button id="magia" class="magia" type="button" aria-label="Spara la magia">✦</button>
+    </div>
+
+    <!-- Scelta della creatura: si sceglie una volta e si resta quella (decisione di Leo) -->
+    <section id="scelta" class="schermo" aria-labelledby="titolo-scelta">
+      <h1 id="titolo-scelta">DinoCorn · Livello 1</h1>
+      <p>Le guardie stanno arrivando per smontare il sound system. Convertile tutte con la tua magia prima che ci riescano.</p>
+      <h2>Chi vuoi essere?</h2>
+      <div class="carte">
+        <button type="button" class="carta" data-tipo="dino">
+          <strong>Piccolo dino</strong>
+          <span>Saltella e spara bolle dagli occhi</span>
+        </button>
+        <button type="button" class="carta" data-tipo="unicorno">
+          <strong>Pony unicorno</strong>
+          <span>Saltella e spara stelline dagli occhi</span>
+        </button>
+      </div>
+      <p id="caricamento" class="piccolo" role="status">Carico le creature…</p>
+    </section>
+
+    <!-- Fine partita -->
+    <section id="fine" class="schermo" hidden aria-live="polite">
+      <h1 id="titolo-fine"></h1>
+      <p id="testo-fine"></p>
+      <div class="carte">
+        <button type="button" id="rigioca" class="carta primaria"><strong>Rigioca</strong></button>
+        <button type="button" id="cambia" class="carta"><strong>Cambia creatura</strong></button>
+      </div>
+    </section>
+
+    <script type="module" src="../src/livello1/main.ts"></script>
+  </body>
+</html>

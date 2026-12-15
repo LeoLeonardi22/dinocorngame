@@ -18,6 +18,9 @@ Ultimo aggiornamento: 2026-12-15.
 ## Gioco
 - 2026-12-15: 3D vero, prima persona o terza da dietro.
 - 2026-12-15: cooperativo da 1 a 6 giocatori; sala d'attesa con link e tempo limite; anche da soli.
+- 2026-12-15: il sound system va difeso: smontato = sconfitta, guardie tutte convertite = vittoria.
+- 2026-12-15: si sceglie una creatura all'inizio e si resta quella; le altre le guida il gioco.
+- 2026-12-15: telefono: levetta a sinistra, tasto magia a destra, mira assistita.
 
 ## Produzione
 - 2026-12-15: si pianifica prima di produrre; sei fasi con cancelli.

@@ -7,8 +7,13 @@
 - In più, per DinoCorn: il numero di creature a schermo, sempre visibile nella modalità di prova.
 
 ## Come si misura
-- Sul Mac: lo strumento Prestazioni del browser e un contatore nel gioco.
-- Sull'iPhone: Safari collegato al server di sviluppo sulla rete di casa; i numeri del contatore si annotano qui.
+- **La prova tecnica degli eserciti** (dal 2026-12-15): https://leoleonardi22.github.io/dinocorngame/prova-eserciti/
+  Si apre in Safari sull'iPhone o nel browser del Mac e si preme "Prova automatica": la scena sale di gradino in
+  gradino (250, 500, 1.000... fino a 40.000 guardie, più un quarto di famiglia) e si ferma al primo gradino che non
+  regge. Il risultato compare nel pannello. Telefono fermo, non in risparmio energetico, schermo acceso.
+- Parametri nell'indirizzo: `?n=2000` guardie di partenza, `&auto=1` prova automatica subito, `&orbita=0` telecamera ferma.
+- Sul Mac, per capire dove va il tempo: lo strumento Prestazioni del browser.
+- I numeri del test automatico in Chromium senza scheda grafica (software) non contano: servono solo a vedere che la scena parte.
 
 ## Tecniche previste
 Instancing (una chiamata di disegno per molte copie), animazioni calcolate sulla GPU, livelli di dettaglio (lontano
@@ -17,4 +22,4 @@ una sagoma), comportamento di gruppo a campi di flusso.
 ## Misure
 | Data | Dispositivo | Scena | Creature | fps (95%) | Note |
 |---|---|---|---|---|---|
-| — | — | — | — | — | Le prime misure arrivano con la fase 2 |
+| — | — | — | — | — | In attesa della prima prova di Leo sull'iPhone e sul Mac |

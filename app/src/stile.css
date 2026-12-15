@@ -1,0 +1,67 @@
+/* Token dalla bibbia artistica (docs/design/ART_BIBLE.md, sezione 5): stessi nomi delle variabili di Figma. */
+:root {
+  --c-notte: #2a1840;
+  --c-cielo: #5a3a6a;
+  --c-cristallo: #795fb0;
+  --c-lavanda: #a69eda;
+  --c-magenta: #c848b9;
+  --c-rosa: #e693d7;
+  --c-perla: #f2dae2;
+  --c-oro: #e8b04a;
+  --c-acqua: #8fe3e6;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --raggio: 12px;
+  --tocco: 44px; /* misura minima di un comando a tocco */
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--c-notte); }
+body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--c-perla); }
+canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+
+.pannello {
+  position: fixed;
+  top: max(var(--space-3), env(safe-area-inset-top));
+  left: max(var(--space-3), env(safe-area-inset-left));
+  width: min(320px, calc(100vw - 2 * var(--space-3)));
+  padding: var(--space-3);
+  background: color-mix(in srgb, var(--c-notte) 85%, transparent);
+  border: 1px solid var(--c-oro);
+  border-radius: var(--raggio);
+}
+h1 { margin: 0 0 var(--space-2); font-size: 16px; color: var(--c-oro); letter-spacing: 0.02em; }
+dl { margin: 0; display: grid; gap: var(--space-1); }
+dl div { display: flex; justify-content: space-between; gap: var(--space-3); }
+dt { color: var(--c-lavanda); font-size: 14px; }
+dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; font-size: 14px; }
+#quota[data-ok="true"] { color: var(--c-acqua); }
+#quota[data-ok="false"] { color: var(--c-rosa); }
+.soglia { margin: var(--space-2) 0; font-size: 12px; color: var(--c-lavanda); }
+.comandi { display: flex; gap: var(--space-2); }
+button {
+  min-width: var(--tocco);
+  min-height: var(--tocco);
+  border-radius: var(--raggio);
+  border: 1px solid var(--c-oro);
+  background: transparent;
+  color: var(--c-perla);
+  font: inherit;
+  font-size: 18px;
+}
+button.primario { flex: 1; font-size: 15px; font-weight: 700; background: var(--c-magenta); border-color: var(--c-magenta); }
+button:focus-visible { outline: 2px solid var(--c-acqua); outline-offset: 2px; }
+#esito { margin: var(--space-2) 0 0; font-size: 14px; min-height: 1.2em; }
+
+/* Telefono in verticale: pannello compatto, così l'esercito resta visibile. */
+@media (max-width: 600px) {
+  .pannello { padding: var(--space-2) var(--space-3); width: auto; right: max(var(--space-3), env(safe-area-inset-right)); }
+  h1 { font-size: 14px; margin-bottom: var(--space-1); }
+  dl { grid-template-columns: 1fr 1fr; column-gap: var(--space-3); }
+  dt, dd { font-size: 12px; }
+  .soglia { font-size: 11px; margin: var(--space-1) 0; }
+  button { font-size: 16px; }
+  button.primario { font-size: 14px; }
+}

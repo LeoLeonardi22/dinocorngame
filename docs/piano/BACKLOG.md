@@ -23,10 +23,10 @@ Stati: ✅ fatto · ▶ prossimo · ○ in fila · 👤 serve una scelta di Leo 
 ## 3. Dopo — fase 2, prova tecnica degli eserciti
 | | Cosa | Note |
 |---|---|---|
-| ○ | Progetto TypeScript + Vite + Three.js (WebGPU con ripiego WebGL 2) in `src/`, accanto al prototipo | Il prototipo resta giocabile finché la fetta verticale non lo sostituisce |
-| ○ | Scena di prova: terreno, un DinoCorn, esercito di guardie con instancing e animazione su GPU, contatore di fps e creature | Misure sul Mac e sull'iPhone di Leo |
+| ✅ | Progetto TypeScript + Vite + Three.js (WebGPU con ripiego WebGL 2) in `app/`, accanto al prototipo | Il prototipo resta giocabile finché la fetta verticale non lo sostituisce |
+| ▶ | Scena di prova: fatta (`prova-eserciti/`); manca la misura di Leo sull'iPhone e sul Mac. Animazione ancora calcolata sul processore: se non regge, si sposta sulla GPU | Misure sul Mac e sull'iPhone di Leo |
 | ○ | Prova di rete: due browser, un host che simula, l'altro che riceve lo stato a gruppi | WebRTC; misura dei dati al secondo |
 | ○ | Stessa prova, ridotta, in Godot 4.7 | Solo per confronto |
 | ○ | Una creatura "eroe" a piena definizione da RPG, per verificare qualità del modello e costo sull'iPhone | Catena da provare: scheda della creatura con Midjourney (Leo), modello di base da immagine a 3D, rifinitura in Blender (`../tecnica/ARCHITETTURA.md`) |
-| ○ | Test Playwright con screenshot e la domanda "si vede, si capisce?" | Anche in automatico su GitHub |
+| ✅ | Test Playwright con screenshot e la domanda "si vede, si capisce?" (`app/tests/`) | Anche in automatico su GitHub |
 | 👤 | Scelta del motore, con i numeri della prova | Leo |

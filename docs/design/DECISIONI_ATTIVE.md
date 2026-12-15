@@ -14,6 +14,7 @@ Ultimo aggiornamento: 2026-12-15.
 - 2026-12-15: tavolozza dalle tre immagini di riferimento (`ART_BIBLE.md`, sezione 5).
 - 2026-12-15: guardie convertite trasformate del tutto, niente divisa.
 - 2026-12-15: mai sembrare draghi: ali piumate, corno da unicorno, niente fuoco.
+- 2026-12-15: i modelli del livello 1 (dino, pony, guardia, convertite) vanno almeno al livello del DinoCorn alato, fatti solo con script Blender.
 
 ## Gioco
 - 2026-12-15: 3D vero, prima persona o terza da dietro.

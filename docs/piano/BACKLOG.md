@@ -27,6 +27,6 @@ Stati: ✅ fatto · ▶ prossimo · ○ in fila · 👤 serve una scelta di Leo 
 | ○ | Scena di prova: terreno, un DinoCorn, esercito di guardie con instancing e animazione su GPU, contatore di fps e creature | Misure sul Mac e sull'iPhone di Leo |
 | ○ | Prova di rete: due browser, un host che simula, l'altro che riceve lo stato a gruppi | WebRTC; misura dei dati al secondo |
 | ○ | Stessa prova, ridotta, in Godot 4.7 | Solo per confronto |
-| ○ | Una creatura "eroe" a piena definizione da RPG, per verificare qualità del modello e costo sull'iPhone | Rischio: gli script Blender potrebbero non bastare |
+| ○ | Una creatura "eroe" a piena definizione da RPG, per verificare qualità del modello e costo sull'iPhone | Catena da provare: scheda della creatura con Midjourney (Leo), modello di base da immagine a 3D, rifinitura in Blender (`../tecnica/ARCHITETTURA.md`) |
 | ○ | Test Playwright con screenshot e la domanda "si vede, si capisce?" | Anche in automatico su GitHub |
 | 👤 | Scelta del motore, con i numeri della prova | Leo |

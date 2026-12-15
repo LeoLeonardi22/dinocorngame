@@ -28,6 +28,14 @@ index.html, js/, css/, lib/   prototipo v1, finché la fetta verticale non lo so
 ```
 
 ## Catena dei modelli 3D
+
+Per le creature "eroe" da RPG (proposta, da provare nella fase 2):
+1. **Midjourney** (account di Leo): concept e scheda della creatura da più lati (fronte, lato, retro, tre quarti), nella tavolozza della bibbia artistica.
+2. **Da immagine a 3D**: uno strumento che trasforma la scheda in un modello di base (da scegliere nella fase 2).
+3. **Blender, guidato da Claude con script**: pulizia, riduzione dei poligoni, scheletro, animazioni, materiali iridescenti, versioni a meno dettaglio per l'esercito lontano, export GLB.
+
+Per mondo, oggetti semplici e varianti dell'esercito resta la catena a script qui sotto.
+
 Script Python per Blender in `tools/models/` → sorgenti `.blend` in `3dmodels/` → export GLB in `assets/` → gioco.
 Blender gira senza finestra (`blender --background --python ...`), come in Orbita. Il connettore di Blender Lab serve
 per ispezionare le scene. Forma (Blender leggero per agenti, dicembre 2026) non è ufficiale e non fa animazioni:

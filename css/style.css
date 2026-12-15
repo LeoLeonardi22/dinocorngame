@@ -1,0 +1,190 @@
+/*
+  DESIGN TOKENS
+  Le variabili CSS sono l'equivalente delle "Variables" di Figma.
+  Se in Figma crei una collection "DinoCorn" con questi nomi,
+  design e codice parlano la stessa lingua.
+*/
+:root {
+  --c-night: #120a24;
+  --c-ink: #f6f0ff;
+  --c-muted: #b9a8de;
+  --c-neon-pink: #ff4fd8;
+  --c-neon-cyan: #3ff2ff;
+  --c-neon-lime: #b6ff3b;
+  --c-guard: #2b3a67;
+  --c-surface: rgba(24, 12, 48, 0.82);
+
+  --font: "Trebuchet MS", system-ui, sans-serif;
+  --radius: 14px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--c-night);
+  color: var(--c-ink);
+  font-family: var(--font);
+  overflow: hidden;
+}
+
+/* Il canvas occupa tutto lo schermo; JS ne adatta la risoluzione */
+#game {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* Mirino al centro dello schermo: è lì che punta la telecamera */
+.crosshair {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 2px solid var(--c-neon-lime);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--c-neon-lime);
+  pointer-events: none;
+}
+.crosshair::after {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  background: var(--c-neon-pink);
+}
+.crosshair[hidden] { display: none; }
+
+/* Messaggi brevi (toast) in basso */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-4);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  background: var(--c-surface);
+  border: 1px solid var(--c-neon-cyan);
+  border-radius: 999px;
+  font-weight: 700;
+  pointer-events: none;
+}
+.toast[hidden] { display: none; }
+
+.option {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-4);
+  color: var(--c-neon-cyan);
+  cursor: pointer;
+}
+.option input { width: 18px; height: 18px; accent-color: var(--c-neon-pink); }
+#screen-options[hidden] { display: none; }
+
+/* ---------- HUD (componente "barra") ---------- */
+.hud {
+  position: fixed;
+  inset: var(--space-3) var(--space-3) auto var(--space-3);
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  background: var(--c-surface);
+  border: 1px solid rgba(255, 79, 216, 0.35);
+  border-radius: var(--radius);
+  backdrop-filter: blur(6px);
+  pointer-events: none; /* i clic passano al canvas */
+}
+.hud[hidden] { display: none; }
+
+.hud__block { display: flex; flex-direction: column; gap: var(--space-1); }
+.hud__block--wide { flex: 1; }
+.hud__label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--c-muted); }
+.hud__value { font-size: 22px; font-weight: 700; }
+.hud__value--small { font-size: 16px; color: var(--c-neon-cyan); }
+
+.meter {
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.meter__fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, var(--c-neon-pink), var(--c-neon-cyan), var(--c-neon-lime));
+  transition: width .2s ease;
+}
+
+/* ---------- Schermate (componente "modale") ---------- */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 4, 22, 0.55);
+}
+.screen[hidden] { display: none; }
+
+.screen__card {
+  max-width: 520px;
+  padding: var(--space-4);
+  background: var(--c-surface);
+  border: 1px solid var(--c-neon-pink);
+  border-radius: var(--radius);
+  box-shadow: 0 0 40px rgba(255, 79, 216, 0.35);
+  text-align: center;
+}
+.screen__title {
+  margin: 0 0 var(--space-3);
+  font-size: 44px;
+  background: linear-gradient(90deg, var(--c-neon-pink), var(--c-neon-cyan), var(--c-neon-lime));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.screen__text { line-height: 1.5; color: var(--c-muted); }
+
+.keys {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-3) 0 var(--space-4);
+  display: grid;
+  gap: var(--space-2);
+  text-align: left;
+}
+kbd {
+  display: inline-block;
+  min-width: 2em;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.12);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.25);
+  font-family: inherit;
+  font-size: 13px;
+  text-align: center;
+}
+
+.btn {
+  padding: 12px 28px;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--c-night);
+  background: var(--c-neon-lime);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+.btn:hover { transform: scale(1.05); box-shadow: 0 0 20px var(--c-neon-lime); }
+.btn:focus-visible { outline: 3px solid var(--c-neon-cyan); outline-offset: 3px; }

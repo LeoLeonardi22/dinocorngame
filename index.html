@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DinoCorn 3D – prototipo</title>
+  <meta name="claude:search" content="Prototipo di sparatutto 3D in terza e prima persona nel browser. Dinosauri, pony unicorno e DinoCorn alati difendono un sound system in un deserto notturno e convertono le guardie con laser, stelline e raggi arcobaleno invece di colpirle. Grafica low poly al neon, musica psytrance generata dal codice, livelli che crescono all'infinito.">
+  <link rel="icon" href="data:,">
+  <!--
+    UX ENGINEERING NOTE
+    Due "strati" sovrapposti:
+    1. <canvas>: il mondo 3D, disegnato da Three.js con WebGL
+    2. HTML + CSS sopra: HUD, mirino, messaggi, menu
+    L'interfaccia resta in HTML perché è testo vero (accessibile, stilizzabile)
+    e la puoi progettare in Figma e tradurre 1:1 in CSS.
+  -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!--
+    IMPORT MAP: dice al browser dove trovare il modulo "three".
+    La libreria è salvata in locale (cartella lib/), quindi funziona anche offline.
+  -->
+  <script type="importmap">
+    { "imports": { "three": "./lib/three.module.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="game" aria-label="Mondo 3D di DinoCorn"></canvas>
+
+  <div class="crosshair" id="crosshair" hidden aria-hidden="true"></div>
+  <p class="toast" id="toast" role="status" hidden></p>
+
+  <header class="hud" id="hud" hidden>
+    <div class="hud__block">
+      <span class="hud__label">Livello</span>
+      <span class="hud__value" id="hud-level">1</span>
+    </div>
+    <div class="hud__block hud__block--wide">
+      <span class="hud__label">Energia sound system</span>
+      <div class="meter" role="progressbar" aria-label="Energia sound system" aria-valuemin="0" aria-valuemax="100" id="hud-energy-bar">
+        <div class="meter__fill" id="hud-energy"></div>
+      </div>
+    </div>
+    <div class="hud__block">
+      <span class="hud__label">Esercito festa</span>
+      <span class="hud__value" id="hud-family">4</span>
+    </div>
+    <div class="hud__block">
+      <span class="hud__label">Guardie</span>
+      <span class="hud__value" id="hud-guards">4</span>
+    </div>
+    <div class="hud__block">
+      <span class="hud__label">Stai guidando</span>
+      <span class="hud__value hud__value--small" id="hud-player">Piccolo dino</span>
+    </div>
+    <div class="hud__block">
+      <span class="hud__label">Visuale</span>
+      <span class="hud__value hud__value--small" id="hud-camera">3ª persona</span>
+    </div>
+  </header>
+
+  <section class="screen" id="screen">
+    <div class="screen__card">
+      <h1 class="screen__title" id="screen-title">DinoCorn</h1>
+      <p class="screen__text" id="screen-text">
+        Le Guardie vogliono smontare il sound system. Convertile con i laser dell'amore:
+        chi viene colpito si unisce alla festa.
+      </p>
+      <div id="screen-options">
+        <ul class="keys">
+          <li><kbd>W A S D</kbd> muoviti · <kbd>Mouse</kbd> guarda e mira</li>
+          <li><kbd>Clic</kbd> spara (tieni premuto)</li>
+          <li><kbd>Spazio</kbd> salta · in volo: sali</li>
+          <li><kbd>Shift</kbd> in volo: scendi</li>
+          <li><kbd>V</kbd> prima / terza persona</li>
+          <li><kbd>Q</kbd> <kbd>E</kbd> passa a un'altra creatura della famiglia</li>
+          <li><kbd>M</kbd> musica on/off · <kbd>Esc</kbd> pausa</li>
+        </ul>
+        <label class="option">
+          <input type="checkbox" id="opt-flight">
+          Modalità prova: parti subito in groppa a un DinoCorn alato
+        </label>
+      </div>
+      <button class="btn" id="screen-btn">Fai partire la festa</button>
+    </div>
+  </section>
+
+  <!-- Un solo punto d'ingresso: main.js importa tutti gli altri moduli -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

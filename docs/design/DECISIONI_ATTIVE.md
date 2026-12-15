@@ -9,6 +9,12 @@ Ultimo aggiornamento: 2026-12-15.
 - 2026-12-15: tre rami della famiglia: dinosauri, unicorni e derivati, DinoCorn ibridi.
 - 2026-12-15: tipologie, non personaggi numerati; due eserciti che crescono a ogni livello, in modo generativo.
 
+## Stile
+- 2026-12-15: definizione da RPG con eroe (tipo Final Fantasy), magie con scintille e glitter; dettaglio a livelli di distanza.
+- 2026-12-15: tavolozza dalle tre immagini di riferimento (`ART_BIBLE.md`, sezione 5).
+- 2026-12-15: guardie convertite trasformate del tutto, niente divisa.
+- 2026-12-15: mai sembrare draghi: ali piumate, corno da unicorno, niente fuoco.
+
 ## Gioco
 - 2026-12-15: 3D vero, prima persona o terza da dietro.
 - 2026-12-15: cooperativo da 1 a 6 giocatori; sala d'attesa con link e tempo limite; anche da soli.
@@ -23,3 +29,4 @@ Ultimo aggiornamento: 2026-12-15.
 
 ## Superate
 - 2026-12-15: vista dall'alto 2D (sostituita dal 3D vero).
+- 2026-12-15: tavolozza neon del prototipo v1 (sostituita da quella dei riferimenti).

@@ -30,7 +30,7 @@ export const MAX_OSPITI = 5;
  * ponte di `ponte.ts`, quando è configurato.
  */
 export async function trasportoPeer(unisciti?: string): Promise<Trasporto> {
-  const peer = new Peer({ config: { iceServers: await serverPonte() } });
+  const peer = new Peer({ config: { iceServers: serverPonte() } });
   const codice = await new Promise<string>((ok, ko) => {
     peer.on('open', ok);
     peer.on('error', ko);

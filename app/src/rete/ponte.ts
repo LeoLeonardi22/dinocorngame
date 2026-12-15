@@ -1,26 +1,23 @@
 // Il "ponte" (server TURN) per chi non riesce a collegarsi direttamente, per esempio da certe reti mobili.
-// Decisione di Leo (2026-12-15): Open Relay di Metered, piano gratuito (20 GB al mese). I dati passano dal ponte solo
-// quando il collegamento diretto non riesce; altrimenti i telefoni si parlano da soli come prima.
+// Decisione di Leo (2026-12-15): Open Relay di Metered, piano gratuito (500 MB al mese; niente ricariche a pagamento).
+// I dati passano dal ponte solo quando il collegamento diretto non riesce; altrimenti i telefoni si parlano da soli.
 //
-// Per attivarlo servono due cose dal pannello di Metered (account di Leo): il nome dell'app e la chiave API.
-// La chiave sta nella pagina: è il modo previsto da Metered per le app senza server, e il piano è gratuito.
+// Le credenziali sono dell'account di Leo e stanno nella pagina: con WebRTC nel browser non c'è altro modo, ed è
+// l'uso previsto da Metered. Se finisce il traffico del mese, chi non si collega vede il messaggio della sala.
 
-const APP = ''; // es. 'dinocorn' per dinocorn.metered.live
-const CHIAVE = '';
+const UTENTE = '7c8fc27c22f11012a4941690';
+const PAROLA = 'MoAtimQj8NFmjp4W';
 
-const STUN: RTCIceServer[] = [{ urls: 'stun:stun.l.google.com:19302' }];
+const ponte = (urls: string): RTCIceServer => ({ urls, username: UTENTE, credential: PAROLA });
 
-/** I server da dare a WebRTC: STUN sempre, più il ponte se è configurato e risponde entro 4 secondi. */
-export async function serverPonte(): Promise<RTCIceServer[]> {
-  if (!APP || !CHIAVE) return STUN;
-  try {
-    const ferma = new AbortController();
-    const t = setTimeout(() => ferma.abort(), 4000);
-    const r = await fetch(`https://${APP}.metered.live/api/v1/turn/credentials?apiKey=${encodeURIComponent(CHIAVE)}`, { signal: ferma.signal });
-    clearTimeout(t);
-    if (!r.ok) return STUN;
-    return [...STUN, ...((await r.json()) as RTCIceServer[])];
-  } catch {
-    return STUN; // senza ponte si prova lo stesso il collegamento diretto
-  }
+/** I server da dare a WebRTC: prima il collegamento diretto (STUN), poi il ponte su più porte (alcune reti ne chiudono qualcuna). */
+export function serverPonte(): RTCIceServer[] {
+  return [
+    { urls: 'stun:stun.relay.metered.ca:80' },
+    { urls: 'stun:stun.l.google.com:19302' },
+    ponte('turn:global.relay.metered.ca:80'),
+    ponte('turn:global.relay.metered.ca:80?transport=tcp'),
+    ponte('turn:global.relay.metered.ca:443'),
+    ponte('turns:global.relay.metered.ca:443?transport=tcp'),
+  ];
 }

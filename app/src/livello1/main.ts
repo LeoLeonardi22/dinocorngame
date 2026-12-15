@@ -374,7 +374,7 @@ async function avvia(): Promise<void> {
     // sala: conto alla rovescia, e l'host fa partire quando scade
     if (sala && sala.fase === 'sala') {
       const s = sala.secondiRimasti;
-      $('conto').textContent = s > 0 ? `Si parte tra ${s} s` : 'Si parte!';
+      $('conto').textContent = s > 0 ? `Si parte tra ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'Si parte!';
       if (sala.host && s === 0) preparaPartitaInRete(sala.parti());
     }
 
@@ -438,6 +438,7 @@ async function avvia(): Promise<void> {
           convertite: l.guardie.filter((g) => g.stato === 'convertita').length,
           giocatore: giocatore(l, mio).tipo,
           creature: l.creature.length,
+          guardie: l.guardie.length,
           persone: l.creature.filter((c) => c.giocatore).length,
           t: l.t,
         }

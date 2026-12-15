@@ -3,14 +3,14 @@
 // Con al massimo 6 giocatori, una decina di creature e qualche colpo, lo stato pesa pochi kB: si può spedire intero.
 //
 // Regole della sala (proposte a Leo il 2026-12-15, opzioni consigliate):
-// - 60 secondi per entrare e scegliere la creatura; l'host può far partire prima con "Si parte";
+// - 3 minuti e mezzo per entrare e scegliere la creatura; l'host può far partire prima con "Si parte";
 // - chi arriva a partita iniziata aspetta la prossima;
 // - se l'host esce, la partita finisce per tutti.
 
 import type { Comandi, Livello, Tipo } from '../nucleo/livello';
 import { MAX_OSPITI, type Collegamento, type Trasporto } from './trasporto';
 
-export const SECONDI_PER_ENTRARE = 60;
+export const SECONDI_PER_ENTRARE = 210; // 3 minuti e mezzo (Leo, 2026-12-15): 60 s erano troppo pochi
 export const STATI_AL_SECONDO = 15;
 
 export interface Posto {
@@ -27,7 +27,7 @@ type Messaggio =
   | { m: 'comandi'; mx: number; my: number; dc: number }
   | { m: 'sala'; posti: Posto[]; restano: number; tuo: string }
   | { m: 'via'; posti: Posto[] }
-  | { m: 'stato'; l: Livello }
+  | { m: 'stato'; l: Compatto }
   | { m: 'attendi' }
   | { m: 'ping'; t: number }
   | { m: 'pong'; t: number };
@@ -39,8 +39,41 @@ const impacchetta = (x: Messaggio) => codifica.encode(JSON.stringify(x)).buffer 
 export type Fase = 'sala' | 'gioco';
 
 /** Arrotonda i numeri dello stato prima di spedirlo: centimetri e centesimi bastano e il messaggio pesa la metà. */
-function stretto(l: Livello): Livello {
-  return JSON.parse(JSON.stringify(l, (_, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)));
+const r2 = (v: number) => Math.round(v * 100) / 100;
+const TIPI = ['dino', 'unicorno'] as const;
+const STATI = ['marcia', 'smonta', 'convertita'] as const;
+
+/**
+ * Lo stato in forma compatta: ogni figura è una fila di numeri invece di un oggetto con i nomi dei campi.
+ * Con le battaglie grandi (fino a 40 guardie e 20 creature) i nomi ripetuti pesavano più dei numeri.
+ */
+type Compatto = { c: unknown[][]; g: number[][]; k: number[][]; f: number; e: number; s: string; t: number; v: Livello['eventi'] };
+function comprimi(l: Livello): Compatto {
+  return {
+    c: l.creature.map((c) => [TIPI.indexOf(c.tipo), r2(c.x), r2(c.z), r2(c.dir), r2(c.ricarica), r2(c.passo), c.inMoto ? 1 : 0, c.id]),
+    g: l.guardie.map((g) => [r2(g.x), r2(g.z), r2(g.dir), r2(g.conversione), STATI.indexOf(g.stato), g.variante, r2(g.passo), r2(g.posto), r2(Math.min(g.colpitaDa, 9))]),
+    k: l.colpi.map((k) => [TIPI.indexOf(k.tipo), r2(k.x), r2(k.y), r2(k.z), r2(k.vx), r2(k.vz), r2(k.vita), k.bersaglio, k.forza]),
+    f: Math.round(l.festa * 1000) / 1000,
+    e: r2(l.energia),
+    s: l.esito,
+    t: r2(l.t),
+    v: l.eventi.map((e) => ({ ...e, x: r2(e.x), z: r2(e.z) })),
+  };
+}
+function espandi(p: Compatto): Livello {
+  return {
+    creature: p.c.map(([t, x, z, dir, ricarica, passo, m, id]) => ({
+      tipo: TIPI[t as number], x: x as number, z: z as number, dir: dir as number, ricarica: ricarica as number,
+      passo: passo as number, inMoto: m === 1, giocatore: id !== '', id: id as string,
+    })),
+    guardie: p.g.map(([x, z, dir, conversione, st, variante, passo, posto, colpitaDa]) => ({ x, z, dir, conversione, stato: STATI[st], variante, passo, posto, colpitaDa })),
+    colpi: p.k.map(([t, x, y, z, vx, vz, vita, bersaglio, forza]) => ({ tipo: TIPI[t], x, y, z, vx, vz, vita, bersaglio, forza })),
+    festa: p.f,
+    energia: p.e,
+    esito: p.s as Livello['esito'],
+    t: p.t,
+    eventi: p.v,
+  };
 }
 
 export class Sala {
@@ -173,7 +206,7 @@ export class Sala {
     const ora = performance.now();
     if (ora - this.ultimoInvio < 1000 / STATI_AL_SECONDO) return;
     this.ultimoInvio = ora;
-    const dati = impacchetta({ m: 'stato', l: stretto({ ...l, eventi: this.eventiInAttesa }) });
+    const dati = impacchetta({ m: 'stato', l: comprimi({ ...l, eventi: this.eventiInAttesa }) });
     this.eventiInAttesa = [];
     for (const [id, c] of this.amici) if (this.posti.some((p) => p.id === id)) c.invia(dati);
     this.conta(dati.byteLength * this.amici.size);
@@ -244,7 +277,7 @@ export class Sala {
         this.onVia(x.posti);
         break;
       case 'stato':
-        this.statoRicevuto = x.l;
+        this.statoRicevuto = espandi(x.l);
         break;
       case 'attendi':
         this.onAttendi();

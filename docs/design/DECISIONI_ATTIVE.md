@@ -18,7 +18,10 @@ Ultimo aggiornamento: 2026-12-15.
 ## Gioco
 - 2026-12-15: 3D vero, prima persona o terza da dietro.
 - 2026-12-15: cooperativo da 1 a 6 giocatori; sala d'attesa con link e tempo limite; anche da soli.
-- 2026-12-15: sala d'attesa 60 s con "Si parte"; chi arriva tardi aspetta; oltre 4 giocatori una creatura e una guardia in più a testa.
+- 2026-12-15: sala d'attesa 3 minuti e mezzo con "Si parte"; chi arriva tardi aspetta.
+- 2026-12-15: in multigiocatore battaglia grande a prescindere dai giocatori: 32 guardie in due, +2 a giocatore (40 in sei), famiglia metà delle guardie.
+- 2026-12-15: sound system vero: pile di casse a cerchio che sparano fuori, palco con consolle e DJ, luci, laser, gente che balla.
+- 2026-12-15: prima pagina all'apertura del link e anteprima in chat con la copertina di Leo (verticale su telefono, orizzontale su schermi larghi).
 - 2026-12-15: nome scelto all'inizio, puntatore con il nome sopra ogni giocatore.
 - 2026-12-15: il sound system va difeso: smontato = sconfitta, guardie tutte convertite = vittoria.
 - 2026-12-15: si sceglie una creatura all'inizio e si resta quella; le altre le guida il gioco.

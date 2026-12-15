@@ -184,3 +184,23 @@ kbd { font: inherit; color: var(--c-perla); padding: 1px 6px; border: 1px solid 
   .schermo h1 { font-size: 22px; }
   .carta { min-width: 140px; }
 }
+
+/* ---------- copertina: la prima pagina all'apertura del link (immagini di Leo) ---------- */
+/* Il logo è già nell'immagine: il titolo resta per i lettori di schermo, il testo va in basso su un velo scuro. */
+.schermo.copertina {
+  justify-content: flex-end;
+  padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  background:
+    linear-gradient(to top, color-mix(in srgb, var(--c-notte) 92%, transparent) 0%, color-mix(in srgb, var(--c-notte) 78%, transparent) 30%, transparent 44%),
+    url('/copertina/verticale.jpg') center / cover no-repeat,
+    var(--c-notte);
+}
+@media (orientation: landscape) {
+  .schermo.copertina {
+    background:
+      linear-gradient(to top, color-mix(in srgb, var(--c-notte) 92%, transparent) 0%, color-mix(in srgb, var(--c-notte) 55%, transparent) 25%, transparent 40%),
+      url('/copertina/orizzontale.jpg') center / cover no-repeat,
+      var(--c-notte);
+  }
+}
+.copertina p { text-shadow: 0 1px 4px var(--c-notte); }

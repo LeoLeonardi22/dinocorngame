@@ -59,7 +59,8 @@ export const REGOLE = {
   raggioArena: 46,
   partenzaGuardie: 36, // a che distanza dal sound system compaiono
   velGuardia: 1.6,
-  raggioSmonta: 5.2, // a questa distanza iniziano a smontare
+  raggioSoundSystem: 5.4, // casse a cerchio, consolle e chi balla: la famiglia non ci entra
+  raggioSmonta: 6.2, // a questa distanza iniziano a smontare (appena fuori dalle casse)
   smontaAlSecondo: 0.04, // quanta festa toglie ogni guardia al secondo
   velCreatura: 6.5,
   giroCreatura: 7, // quanto in fretta si girano le creature guidate dal gioco (radianti al secondo, circa)
@@ -76,7 +77,20 @@ export const REGOLE = {
   distanzaAiutanti: 11,
   raggioColpo: 0.9,
   raggioFesta: [8, 12] as const, // dove ballano i convertiti
+  // Multigiocatore (Leo, 2026-12-15): battaglia più grande a prescindere da quanti giocano, "tipo 30-40 guardie".
+  guardieInCompagnia: 32, // guardie con 2 giocatori...
+  guardiePerAmico: 2, // ...più queste per ogni giocatore in più (6 giocatori: 40)
+  famigliaPerGuardia: 0.5, // la famiglia è metà delle guardie: tocca ai giocatori fare la differenza
+  guardiePerSquadra: 4, // arrivano a squadre, una dietro l'altra, da lati diversi
+  distanzaSquadre: 8, // metri fra una squadra e la successiva: le ultime arrivano più tardi
 };
+
+/** Quante guardie e quante creature, dato il numero di giocatori. Da soli: il livello 1 classico, 4 contro 4. */
+export function eserciti(giocatori: number): { guardie: number; famiglia: number } {
+  if (giocatori < 2) return { guardie: 4, famiglia: 4 };
+  const guardie = REGOLE.guardieInCompagnia + REGOLE.guardiePerAmico * (giocatori - 2);
+  return { guardie, famiglia: Math.max(giocatori, Math.round(guardie * REGOLE.famigliaPerGuardia)) };
+}
 
 export interface Livello {
   creature: Creatura[];
@@ -98,13 +112,12 @@ export interface Partecipante {
 }
 
 /**
- * Livello 1: 2 dinosauri e 2 unicorni contro 4 guardie. Con più giocatori vale la regola *(proposta a Leo)*:
- * la famiglia ha almeno 4 creature, ogni giocatore oltre il quarto ne aggiunge una, e le guardie sono tante quante
- * la famiglia. Ogni giocatore guida la creatura che ha scelto; le altre le guida il gioco.
+ * Livello 1 da soli: 2 dinosauri e 2 unicorni contro 4 guardie. In compagnia la battaglia si allarga (regola in
+ * `eserciti`). Ogni giocatore guida la creatura che ha scelto; le altre le guida il gioco.
  */
 export function nuovoLivello(chi: Tipo | Partecipante[], caso: () => number = Math.random): Livello {
   const giocatori: Partecipante[] = typeof chi === 'string' ? [{ id: 'io', tipo: chi }] : chi;
-  const n = Math.max(4, giocatori.length);
+  const { guardie: ng, famiglia: n } = eserciti(giocatori.length);
   const tipi: Tipo[] = Array.from({ length: n }, (_, i) => (i % 2 ? 'unicorno' : 'dino'));
   const ids: string[] = Array(n).fill('');
   for (const g of giocatori) {
@@ -114,17 +127,30 @@ export function nuovoLivello(chi: Tipo | Partecipante[], caso: () => number = Ma
     ids[i] = g.id;
   }
   const creature: Creatura[] = tipi.map((tipo, i) => {
-    // in fila a est del sound system, girati verso sud: la telecamera dietro di loro resta fuori dalle casse
-    const x = 8 + (i % 2) * 2.2;
-    const z = 3 - Math.floor(i / 2) * 2.6 + (i % 2) * 0.6;
+    // in fila a est del sound system, girati verso sud: la telecamera dietro di loro resta fuori dalle casse.
+    // Con una famiglia grande, le file successive si dispongono attorno, a cerchio.
+    const fila = Math.floor(i / 6);
+    const j = i % 6;
+    let x = 8.5 + (j % 2) * 2.2;
+    let z = 3 - Math.floor(j / 2) * 2.6 + (j % 2) * 0.6;
+    if (fila > 0) {
+      const a = Math.PI / 2 + fila * 1.9;
+      const r = Math.hypot(x, z);
+      const a0 = Math.atan2(x, z) + a - Math.PI / 2;
+      x = Math.sin(a0) * r;
+      z = Math.cos(a0) * r;
+    }
     return { tipo, x, z, dir: Math.PI, ricarica: 0, passo: i, inMoto: false, giocatore: ids[i] !== '', id: ids[i] };
   });
-  // le guardie arrivano da due lati opposti, a gruppi: bisogna muoversi
-  const guardie: Guardia[] = Array.from({ length: n }, (_, i) => {
-    const lato = i % 2 ? Math.PI - 0.35 : 0.35;
-    const k = Math.floor(i / 2);
+  // le guardie arrivano a squadre da due lati opposti: bisogna muoversi. Le squadre successive arrivano da lati
+  // ruotati e un po' più lontane, quindi più tardi: la battaglia dura e cambia fronte.
+  const guardie: Guardia[] = Array.from({ length: ng }, (_, i) => {
+    const q = Math.floor(i / REGOLE.guardiePerSquadra);
+    const m = i % REGOLE.guardiePerSquadra;
+    const lato = (m % 2 ? Math.PI - 0.35 : 0.35) + q * 2.4;
+    const k = Math.floor(m / 2);
     const a = lato + (k % 2 ? 0.28 : -0.28) * (1 + Math.floor(k / 2) * 0.6) + (caso() - 0.5) * 0.2;
-    const r = REGOLE.partenzaGuardie + Math.floor(k / 2) * 3;
+    const r = REGOLE.partenzaGuardie + Math.floor(k / 2) * 3 + q * REGOLE.distanzaSquadre;
     const x = Math.sin(a) * r;
     const z = Math.cos(a) * r;
     return { x, z, dir: Math.atan2(-x, -z), conversione: 0, stato: 'marcia', variante: i % VARIANTI, passo: caso() * 6, posto: 0, colpitaDa: 9 };
@@ -229,8 +255,8 @@ function muoviAiutante(l: Livello, c: Creatura, indice: number, dt: number): voi
     fermoA = rg > REGOLE.difesaAiutanti ? 0.5 : REGOLE.distanzaAiutanti;
   } else {
     const a = indice * 1.6 + l.t * 0.3;
-    tx = Math.sin(a) * 5.5;
-    tz = Math.cos(a) * 5.5;
+    tx = Math.sin(a) * (REGOLE.raggioSoundSystem + 1.5);
+    tz = Math.cos(a) * (REGOLE.raggioSoundSystem + 1.5);
     fermoA = 0.5;
   }
   const d = distanza(c.x, c.z, tx, tz);
@@ -266,8 +292,8 @@ export function aggiorna(l: Livello, comandi: Comandi | Record<string, Comandi>,
     if (r > R.raggioArena) {
       c.x *= R.raggioArena / r;
       c.z *= R.raggioArena / r;
-    } else if (r < 3.2) {
-      const s = 3.2 / Math.max(r, 0.01);
+    } else if (r < R.raggioSoundSystem) {
+      const s = R.raggioSoundSystem / Math.max(r, 0.01);
       c.x *= s;
       c.z *= s;
     }
@@ -324,7 +350,9 @@ export function aggiorna(l: Livello, comandi: Comandi | Record<string, Comandi>,
       smontano++;
     }
   }
-  if (l.esito === 'gioco') l.festa = Math.max(0, l.festa - smontano * R.smontaAlSecondo * dt);
+  // la festa si perde in base alla quota di guardie al sound system, non al loro numero: 4 guardie su 40 smontano
+  // quanto 1 su 4 da soli. Così una battaglia grande non finisce in pochi secondi.
+  if (l.esito === 'gioco') l.festa = Math.max(0, l.festa - (smontano * 4 / l.guardie.length) * R.smontaAlSecondo * dt);
 
   // i colpi volano, con una leggera curva verso il bersaglio; quando toccano una guardia la convertono un po'
   for (const c of l.colpi) {

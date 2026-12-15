@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { COLORI } from './scena';
 import { REGOLE, type Livello, type Tipo, giocatore } from '../nucleo/livello';
 
-const MODELLI = ['dino-piccolo', 'pony-unicorno', 'guardia', 'convertita-drag', 'convertita-harness', 'convertita-hippie'] as const;
+const MODELLI = ['dino-piccolo', 'pony-unicorno', 'guardia', 'convertita-drag', 'convertita-harness', 'convertita-hippie', 'cassa', 'consolle', 'dj'] as const;
 type NomeModello = (typeof MODELLI)[number];
 const MODELLO_DI: Record<Tipo, NomeModello> = { dino: 'dino-piccolo', unicorno: 'pony-unicorno' };
 const CONVERTITE: NomeModello[] = ['convertita-drag', 'convertita-harness', 'convertita-hippie'];
@@ -86,8 +86,15 @@ export class ScenaLivello {
   private stelle: THREE.InstancedMesh;
   private scoppi = new Scoppi(400);
   private soundSystem = new THREE.Group();
-  private casse: THREE.MeshLambertMaterial;
+  private casse: THREE.Object3D[] = [];
+  private neon: THREE.MeshStandardMaterial[] = [];
+  private laser: THREE.Mesh[] = [];
+  private fari: THREE.Mesh[] = [];
+  private ballerini: THREE.Object3D[] = [];
+  private dj: THREE.Object3D | null = null;
+  private luceFesta = new THREE.PointLight(COLORI.magenta, 0, 22, 1.5);
   private cuore!: THREE.Mesh;
+  private tinta = new THREE.Color();
   private glitter: THREE.InstancedMesh;
   private m = new THREE.Matrix4();
 
@@ -107,8 +114,7 @@ export class ScenaLivello {
     this.scene.add(sole);
 
     this.costruisciDeserto();
-    this.casse = new THREE.MeshLambertMaterial({ color: COLORI.notte, emissive: COLORI.magenta, emissiveIntensity: 0.25 });
-    this.costruisciSoundSystem();
+    this.costruisciLuci();
 
     const vetro = new THREE.MeshBasicMaterial({ color: COLORI.acqua, transparent: true, opacity: 0.75, fog: false });
     this.bolle = new THREE.InstancedMesh(new THREE.SphereGeometry(0.22, 12, 8), vetro, 120);
@@ -145,6 +151,7 @@ export class ScenaLivello {
         this.modelli.set(nome, g.scene);
       }),
     );
+    this.montaSoundSystem();
   }
 
   private copia(nome: NomeModello): THREE.Object3D {
@@ -263,9 +270,8 @@ export class ScenaLivello {
     }
     this.scoppi.aggiorna(dt);
 
-    // il sound system: si accende con l'energia, si abbassa se lo smontano
-    this.casse.emissiveIntensity = 0.25 + l.energia * 1.6 + (l.energia > 0 ? Math.max(0, Math.sin(l.t * 8)) * 0.4 * l.energia : 0);
-    this.cuore.position.y = 1.5 + l.festa * 3.5;
+    this.animaSoundSystem(l, dt);
+    this.cuore.position.y = 4.2 + l.festa * 1.8;
     this.cuore.rotation.y += dt * (0.5 + l.energia * 4);
     this.cuore.scale.setScalar(0.6 + l.festa * 0.4 + l.energia * 0.3);
     this.glitter.count = Math.round(60 + l.energia * 440);
@@ -335,18 +341,126 @@ export class ScenaLivello {
     }
   }
 
-  private costruisciSoundSystem(): void {
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const cassa = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.4 + (i % 2) * 0.8, 1.3), this.casse);
-      cassa.position.set(Math.cos(a) * 2.4, cassa.geometry.parameters.height / 2, Math.sin(a) * 2.4);
-      cassa.rotation.y = -a;
-      this.soundSystem.add(cassa);
+  /**
+   * Il sound system vero (Leo, 2026-12-15): casse a pila in cerchio che sparano verso fuori, al centro la consolle con
+   * il DJ sotto un traliccio di luci, laser che spazzano il deserto e gente che balla attorno ai piatti.
+   * Tutto pulsa a 140 battiti al minuto e si accende di più con l'energia della festa.
+   */
+  private costruisciLuci(): void {
+    // laser: raggi sottili che partono dal traliccio
+    for (let i = 0; i < 8; i++) {
+      const geo = new THREE.BoxGeometry(0.05, 0.05, 34);
+      geo.translate(0, 0, 17);
+      const mat = new THREE.MeshBasicMaterial({ color: ARCOBALENO[i % ARCOBALENO.length], transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+      const raggio = new THREE.Mesh(geo, mat);
+      raggio.position.set(0, 3.5, -0.6);
+      raggio.rotation.order = 'YXZ'; // prima gira, poi si alza: i raggi passano sopra le teste
+      this.laser.push(raggio);
+      this.soundSystem.add(raggio);
     }
-    this.cuore = new THREE.Mesh(new THREE.OctahedronGeometry(1.1), new THREE.MeshBasicMaterial({ color: COLORI.acqua }));
-    this.cuore.position.y = 5;
+    // fari mobili: coni di luce che scendono sulla pista
+    for (let i = 0; i < 4; i++) {
+      const geo = new THREE.ConeGeometry(1.1, 3.4, 20, 1, true);
+      geo.translate(0, -1.7, 0);
+      const mat = new THREE.MeshBasicMaterial({ color: ARCOBALENO[i], transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+      const faro = new THREE.Mesh(geo, mat);
+      faro.position.set(-1.2 + i * 0.8, 3.4, -0.6);
+      this.fari.push(faro);
+      this.soundSystem.add(faro);
+    }
+    this.luceFesta.position.set(0, 3, 0);
+    this.soundSystem.add(this.luceFesta);
+    this.cuore = new THREE.Mesh(new THREE.OctahedronGeometry(0.8), new THREE.MeshBasicMaterial({ color: COLORI.acqua }));
+    this.cuore.position.y = 5.5;
     this.soundSystem.add(this.cuore);
     this.scene.add(this.soundSystem);
+  }
+
+  private montaSoundSystem(): void {
+    const prendiNeon = (o: THREE.Object3D) =>
+      o.traverse((m) => {
+        const mat = (m as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (mat && mat.name === 'neon' && !this.neon.includes(mat)) this.neon.push(mat);
+      });
+    // le casse: pile a cerchio, il davanti verso fuori
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+      const cassa = this.copia('cassa');
+      cassa.position.set(Math.sin(a) * 4.5, 0, Math.cos(a) * 4.5);
+      cassa.rotation.y = a;
+      prendiNeon(cassa);
+      this.casse.push(cassa);
+      this.soundSystem.add(cassa);
+    }
+    // palco tondo: il DJ sta un po' più in alto, così si vede sopra chi balla
+    const palco = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 2.05, 0.4, 32), new THREE.MeshLambertMaterial({ color: COLORI.notte }));
+    palco.position.y = 0.2;
+    const bordo = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.04, 6, 48), new THREE.MeshStandardMaterial({ color: COLORI.notte, emissive: COLORI.magenta, name: 'neon' }));
+    bordo.rotation.x = Math.PI / 2;
+    bordo.position.y = 0.4;
+    prendiNeon(bordo);
+    this.soundSystem.add(palco, bordo);
+    const consolle = this.copia('consolle');
+    consolle.position.y = 0.4;
+    prendiNeon(consolle);
+    this.soundSystem.add(consolle);
+    this.dj = this.copia('dj');
+    this.dj.position.set(0, 0.4, -0.75);
+    this.soundSystem.add(this.dj);
+    // gente che balla attorno ai piatti: persone della festa
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 + 0.4;
+      const b = this.copia(CONVERTITE[i % CONVERTITE.length]);
+      b.position.set(Math.sin(a) * 2.75, 0, Math.cos(a) * 2.75);
+      b.rotation.y = a + Math.PI; // guardano i piatti
+      b.userData.fase = i * 0.9;
+      this.ballerini.push(b);
+      this.soundSystem.add(b);
+    }
+  }
+
+  private animaSoundSystem(l: Livello, dt: number): void {
+    const t = l.t;
+    const battito = (t * 140) / 60; // psytrance: 140 battiti al minuto
+    const colpo = Math.exp(-(battito % 1) * 5); // 1 sul battito, poi cala
+    const e = l.energia;
+    const accesa = 0.35 + e * 0.65; // anche all'inizio la festa c'è, poi cresce
+    // neon a tempo, con il colore che gira nell'arcobaleno
+    this.tinta.setHSL((t * 0.08) % 1, 0.8, 0.6);
+    for (const m of this.neon) {
+      m.emissive.copy(this.tinta);
+      m.emissiveIntensity = 0.6 + colpo * 2.2 * accesa;
+    }
+    // le casse "spingono" sul battito
+    for (const c of this.casse) c.scale.set(1 + colpo * 0.025, 1 + colpo * 0.015, 1 + colpo * 0.04);
+    // laser: alcuni sempre, tutti a festa piena; spazzano verso fuori
+    const accesi = 3 + Math.round(e * 5);
+    this.laser.forEach((r, i) => {
+      r.visible = i < accesi;
+      r.rotation.y = (i / this.laser.length) * Math.PI * 2 + Math.sin(t * 0.6 + i * 1.7) * 0.7 + t * 0.15;
+      r.rotation.x = -0.16 + Math.sin(t * 1.1 + i) * 0.05; // verso l'alto: passano sopra la telecamera
+      (r.material as THREE.MeshBasicMaterial).opacity = 0.45 + colpo * 0.5;
+    });
+    // fari che dondolano sulla pista
+    this.fari.forEach((f, i) => {
+      f.rotation.z = Math.sin(t * 1.4 + i * 1.3) * 0.5;
+      f.rotation.x = Math.cos(t * 1.1 + i) * 0.35;
+      (f.material as THREE.MeshBasicMaterial).color.setHSL((t * 0.12 + i * 0.25) % 1, 0.9, 0.6);
+      (f.material as THREE.MeshBasicMaterial).opacity = (0.08 + colpo * 0.14) * accesa;
+    });
+    this.luceFesta.color.copy(this.tinta);
+    this.luceFesta.intensity = (8 + colpo * 25) * accesa;
+    // il DJ dondola a tempo, chi balla salta e gira
+    if (this.dj) {
+      this.dj.position.y = 0.4 + colpo * 0.06;
+      this.dj.rotation.y = Math.sin(battito * Math.PI * 0.5) * 0.2;
+    }
+    for (const b of this.ballerini) {
+      const f = b.userData.fase as number;
+      b.position.y = Math.abs(Math.sin((battito + f) * Math.PI)) * 0.22 * accesa;
+      b.rotation.z = Math.sin((battito + f) * Math.PI * 0.5) * 0.12;
+    }
+    void dt;
   }
 
   backend(): string {

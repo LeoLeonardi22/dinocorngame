@@ -62,7 +62,8 @@ export const REGOLE = {
   raggioSmonta: 5.2, // a questa distanza iniziano a smontare
   smontaAlSecondo: 0.04, // quanta festa toglie ogni guardia al secondo
   velCreatura: 6.5,
-  giroCreatura: 7, // quanto in fretta si gira (radianti al secondo, circa)
+  giroCreatura: 7, // quanto in fretta si girano le creature guidate dal gioco (radianti al secondo, circa)
+  sterzo: 2.6, // quanto in fretta gira il giocatore con la levetta tutta a destra o a sinistra (radianti al secondo)
   cadenzaGiocatore: 0.22, // secondi fra due colpi
   cadenzaAiutanti: 1.8, // le creature guidate dal gioco sparano più piano e più leggero: il giocatore conta
   forzaAiutanti: 0.07, // da soli convertono 2 o 3 guardie su 4: senza il giocatore la festa si perde
@@ -185,12 +186,21 @@ function muoviGiocatore(l: Livello, c: Creatura, k: Comandi, dt: number): void {
   const forza = Math.min(1, Math.hypot(k.mx, k.my));
   c.inMoto = forza > 0.12;
   if (c.inMoto) {
-    // la levetta è relativa alla telecamera: "su" = dove guarda la telecamera, "destra" = la destra dello schermo.
-    // Con direzione d la destra dello schermo è (-cos d, sin d), cioè d - 90°: per questo l'angolo si sottrae.
-    const voluta = k.dirCamera - Math.atan2(k.mx, k.my);
-    giraVerso(c, voluta, dt);
-    c.x += Math.sin(voluta) * REGOLE.velCreatura * forza * dt;
-    c.z += Math.cos(voluta) * REGOLE.velCreatura * forza * dt;
+    // Guida "da dietro" (Leo): la telecamera sta sempre alle spalle della creatura, quindi la levetta parla alla
+    // creatura, non al mondo. Su = avanti; destra = gira a destra (e intanto avanza); giù = indietreggia
+    // continuando a guardare (e a sparare) avanti. Girare a destra, visto dall'alto, vuol dire direzione che cala.
+    const ang = Math.atan2(k.mx, k.my); // 0 su, +π/2 destra, ±π giù
+    if (Math.abs(ang) > Math.PI * 0.75) {
+      const v = REGOLE.velCreatura * 0.55 * forza * dt;
+      c.x -= Math.sin(c.dir) * v;
+      c.z -= Math.cos(c.dir) * v;
+    } else {
+      const sterzo = Math.max(-1, Math.min(1, ang / (Math.PI / 2)));
+      c.dir = angolo(c.dir - sterzo * REGOLE.sterzo * forza * dt);
+      const v = REGOLE.velCreatura * forza * Math.max(0.35, Math.cos(ang)) * dt;
+      c.x += Math.sin(c.dir) * v;
+      c.z += Math.cos(c.dir) * v;
+    }
   }
   // un solo comando: mentre si muove, spara
   if (c.inMoto && c.ricarica <= 0 && l.esito === 'gioco') spara(l, c);

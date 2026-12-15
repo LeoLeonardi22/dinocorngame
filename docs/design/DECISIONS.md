@@ -35,3 +35,4 @@ cancellano. Il riassunto da leggere è `DECISIONI_ATTIVE.md`.
 | 2026-12-15 | Sound system vero al posto dei blocchi fucsia: casse a pila in cerchio che sparano verso fuori, palco con consolle e DJ, luci, laser e gente che balla | "Deve sembrare un sound system vero" | Leo |
 | 2026-12-15 | Copertina di Leo come sfondo della prima pagina e come anteprima del link in chat | Immagini fornite da Leo | Leo |
 | 2026-12-15 | Ponte TURN gratuito Open Relay di Metered (piano gratuito, 500 MB al mese) per gli amici che non si collegano dalla rete mobile; Cloudflare scartato (più passaggi) | Alcuni amici non riuscivano a entrare in sala | Leo |
+| 2026-12-15 | Chi è invitato, in sala, può solo scegliere la creatura; a fine partita può (se vuole) giocare da solo, e da lì entra nel flusso normale con "Gioca con gli amici" | Più semplice, e il gioco gira di più fra amici | Leo |

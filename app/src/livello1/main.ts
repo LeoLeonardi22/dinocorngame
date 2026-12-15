@@ -265,7 +265,8 @@ async function avvia(): Promise<void> {
     collegamentoFallito = true;
     $('stato-sala').textContent = perche;
     $('conto').textContent = '';
-    $('non-collegato').hidden = false;
+    // chi è invitato in sala può solo scegliere la creatura (Leo): niente bottoni in più, solo la spiegazione
+    $('non-collegato').hidden = !sala?.host && UNISCITI !== undefined;
     $('giocatori-sala').textContent = '';
   };
 
@@ -318,6 +319,8 @@ async function avvia(): Promise<void> {
       $('stato-sala').textContent = 'La partita è già iniziata: entri alla prossima.';
     };
     sala.onHostUscito = () => {
+      // la sala finisce qui: senza questo il ciclo di disegno riprendeva l'ultimo stato e nascondeva la schermata
+      sala = null;
       livello = vista = null;
       $('titolo-fine').textContent = 'Chi ha aperto la partita è uscito';
       $('testo-fine').textContent = 'La partita è finita per tutti. Puoi giocare da solo o farti mandare un nuovo link.';
@@ -348,7 +351,9 @@ async function avvia(): Promise<void> {
     }),
   );
   $('riprova-sala').addEventListener('click', () => location.reload());
-  $('da-solo-sala').addEventListener('click', () => location.assign(location.pathname));
+  // fuori dalla partita degli amici si riparte dal flusso normale: scelta della creatura o "Gioca con gli amici"
+  const daSolo = () => location.assign(`${location.pathname}?inizio=scelta`);
+  $('da-solo-sala').addEventListener('click', daSolo);
   $('si-parte').addEventListener('click', () => {
     if (sala?.host) preparaPartitaInRete(sala.parti());
   });
@@ -372,7 +377,7 @@ async function avvia(): Promise<void> {
     mostra('scelta');
     document.body.dataset.stato = 'scelta';
   });
-  $('da-solo').addEventListener('click', () => location.assign(location.pathname));
+  $('da-solo').addEventListener('click', daSolo);
 
   const mostraFine = (l: Livello) => {
     const vinto = l.esito === 'vittoria';
@@ -384,10 +389,13 @@ async function avvia(): Promise<void> {
     $('rigioca').hidden = inRete && !sala!.host;
     $('rigioca').querySelector('strong')!.textContent = inRete ? 'Di nuovo insieme' : 'Rigioca';
     $('cambia').hidden = inRete;
-    $('da-solo').hidden = true;
-    if (inRete && !sala!.host) $('testo-fine').textContent += ' Aspettiamo chi ha aperto la partita.';
+    // invitati: a fine partita possono restare per la prossima oppure, se vogliono, giocare da soli e da lì aprire una
+    // partita loro con i loro amici (Leo: così il gioco gira di più)
+    const invitato = inRete && !sala!.host;
+    $('da-solo').hidden = !invitato;
+    if (invitato) $('testo-fine').textContent += ' Aspetta la prossima partita di chi ti ha invitato, oppure gioca per conto tuo.';
     mostra('fine');
-    $('rigioca').focus();
+    (invitato ? $('da-solo') : $('rigioca')).focus();
   };
 
   // anteprima dietro le schermate: il deserto con le creature ferme
@@ -498,6 +506,13 @@ async function avvia(): Promise<void> {
     },
   };
   document.body.dataset.pronta = 'si';
+
+  // chi arriva da "Gioca da solo" ha già un nome: si va dritti alla scelta
+  if (parametri.get('inizio') === 'scelta' && !UNISCITI && localStorage.getItem('dinocorn-nome')) {
+    mioNome = localStorage.getItem('dinocorn-nome')!;
+    mostra('scelta');
+    document.body.dataset.stato = 'scelta';
+  }
 
   // scorciatoia per i test e per chi rigioca: ?creatura= salta nome e scelta
   const subito = parametri.get('creatura');

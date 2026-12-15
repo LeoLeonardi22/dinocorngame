@@ -68,21 +68,26 @@ for (const [nome, ctx] of [['computer', { viewport: { width: 1280, height: 720 }
     const dopo = await page.evaluate(() => window.__livello.colpi());
     await page.mouse.up();
     verifica(dopo > prima, `${nome}: tenendo premuta la levetta la creatura spara da sola (${dopo - prima} colpi)`);
-    // le quattro direzioni: dal punto di primo tocco, il dito verso destra porta la creatura a destra dello schermo, ecc.
-    for (const [verso, dx, dy, attesa] of [['destra', 60, 0, 1], ['sinistra', -60, 0, -1], ['su', 0, -60, 0], ['giù', 0, 60, 0]]) {
+    // guida da dietro (Leo): dal punto di primo tocco, dito a destra = la creatura gira e va a destra dello schermo,
+    // su = avanti, giù = indietro; la telecamera intanto resta alle sue spalle
+    for (const [verso, dx, dy] of [['destra', 60, -10], ['sinistra', -60, -10], ['su', 0, -60], ['giù', 0, 60]]) {
       const da = await page.evaluate(() => ({ p: window.__livello.posizione(), r: window.__livello.destraSchermo() }));
       await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + dx, cy + dy, { steps: 3 });
-      await page.waitForTimeout(900); // tenendo a lungo: la creatura non deve girare in tondo
+      await page.waitForTimeout(900);
       const a = await page.evaluate(() => window.__livello.posizione());
       const r2 = await page.evaluate(() => window.__livello.destraSchermo());
       await page.mouse.up();
-      verifica(Math.abs(r2.x * da.r.x + r2.z * da.r.z - 1) < 0.01, `${nome}: mentre si tiene premuto verso ${verso} la telecamera non gira`);
       const mx = a.x - da.p.x, mz = a.z - da.p.z;
-      const versoDestra = mx * da.r.x + mz * da.r.z; // quanto si è spostata verso la destra dello schermo
-      const avanti = mx * da.r.z - mz * da.r.x; // quanto verso il fondo dello schermo (in avanti)
-      const ok = attesa === 1 ? versoDestra > 0.3 : attesa === -1 ? versoDestra < -0.3 : (dy < 0 ? avanti > 0.3 : avanti < -0.3);
-      verifica(ok, `${nome}: dito verso ${verso}, la creatura va verso ${verso} (a destra ${versoDestra.toFixed(2)} m, avanti ${avanti.toFixed(2)} m)`);
-      await page.waitForTimeout(2500); // la telecamera torna dietro la creatura
+      const aDestra = mx * da.r.x + mz * da.r.z; // spostamento verso la destra dello schermo di partenza
+      const avanti = mx * da.r.z - mz * da.r.x; // verso il fondo dello schermo
+      const giro = Math.atan2(Math.sin(a.dir - da.p.dir), Math.cos(a.dir - da.p.dir)); // negativo = ha girato a destra
+      const ok = verso === 'destra' ? aDestra > 0.3 && giro < -0.3 : verso === 'sinistra' ? aDestra < -0.3 && giro > 0.3 : verso === 'su' ? avanti > 1 : avanti < -1;
+      verifica(ok, `${nome}: dito verso ${verso}, la creatura va verso ${verso} (a destra ${aDestra.toFixed(2)} m, avanti ${avanti.toFixed(2)} m, giro ${(giro * 57.3).toFixed(0)}°)`);
+      // la telecamera sta dietro: la sua "avanti" (r.z, -r.x) punta quasi come la creatura
+      const dirCam = Math.atan2(r2.z, -r2.x);
+      const dietro = Math.abs(Math.atan2(Math.sin(dirCam - a.dir), Math.cos(dirCam - a.dir)));
+      verifica(dietro < 0.35, `${nome}: mentre piloti verso ${verso} la telecamera resta alle spalle della creatura (${(dietro * 57.3).toFixed(0)}°)`);
+      await page.waitForTimeout(300);
     }
   } else {
     verifica(await page.locator('#aiuto').isVisible(), `${nome}: al computer si vedono i tasti da usare`);

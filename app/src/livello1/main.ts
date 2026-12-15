@@ -102,10 +102,11 @@ function pilotaAutomatico(l: Livello, mio: string): void {
   }
   const g = l.guardie[i];
   const d = Math.hypot(g.x - p.x, g.z - p.z);
-  const voluta = comandi.dirCamera - Math.atan2(g.x - p.x, g.z - p.z); // l'inverso di come le regole leggono la levetta
+  // quanto deve girare: a destra se la guardia sta a destra (direzione che cala)
+  const scarto = Math.atan2(Math.sin(p.dir - Math.atan2(g.x - p.x, g.z - p.z)), Math.cos(p.dir - Math.atan2(g.x - p.x, g.z - p.z)));
   const forza = d > 2.5 ? 1 : 0.3;
-  comandi.mx = Math.sin(voluta) * forza;
-  comandi.my = Math.cos(voluta) * forza;
+  comandi.mx = Math.max(-1, Math.min(1, scarto * 2)) * forza;
+  comandi.my = forza;
 }
 
 // ---------------------------------------------------------------- HUD e schermate
@@ -373,7 +374,7 @@ async function avvia(): Promise<void> {
       leggiComandi(vista, mio);
       comandi.dirCamera = sc.dirCamera;
       sala.mandaComandi(comandi);
-      sc.disegna(vista, dt, Math.hypot(comandi.mx, comandi.my) <= 0.12);
+      sc.disegna(vista, dt);
       for (const e of vista.eventi) if (e.tipo === 'sparo' && e.id === mio) colpiSparati++;
       vista.eventi = [];
       aggiornaHud(vista);
@@ -397,8 +398,7 @@ async function avvia(): Promise<void> {
       comandi.dirCamera = sc.dirCamera;
       aggiorna(l, sala ? { ...sala.comandi, [mio]: comandi } : comandi, dt);
     }
-    const comanda = Math.hypot(comandi.mx, comandi.my) > 0.12;
-    sc.disegna(l, dt, !comanda);
+    sc.disegna(l, dt);
     for (const e of l.eventi) if (e.tipo === 'sparo' && e.id === mio) colpiSparati++;
     sala?.mandaStato(l);
     l.eventi.length = 0;
@@ -430,7 +430,7 @@ async function avvia(): Promise<void> {
     // per i test della levetta: dove sta il giocatore e dove punta la destra dello schermo nel mondo
     posizione: () => {
       const l = livello ?? vista;
-      return l && { x: giocatore(l, mio).x, z: giocatore(l, mio).z };
+      return l && { x: giocatore(l, mio).x, z: giocatore(l, mio).z, dir: giocatore(l, mio).dir };
     },
     /** posizione di un giocatore qualsiasi per id (test di rete, lato host) */
     posizioneDi: (id: string) => livello && { x: giocatore(livello, id).x, z: giocatore(livello, id).z },

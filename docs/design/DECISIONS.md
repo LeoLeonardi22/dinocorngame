@@ -29,3 +29,4 @@ cancellano. Il riassunto da leggere è `DECISIONI_ATTIVE.md`.
 | 2026-12-15 | Multigiocatore del livello 1 prima dell'HUD in Figma; l'interfaccia la fa Claude ("la UX è semplice") | Scelta di Leo | Leo |
 | 2026-12-15 | Sala d'attesa: 60 s per entrare, "Si parte" per partire prima; chi arriva tardi aspetta la prossima; oltre 4 giocatori ognuno aggiunge una creatura e una guardia | Opzioni 1a, 2a, 3a | Leo |
 | 2026-12-15 | Il nome si sceglie all'inizio; un puntatore con il nome sopra la creatura di ogni giocatore | Gli amici si riconoscono | Leo |
+| 2026-12-15 | Guida da dietro: la telecamera segue sempre la creatura alle spalle; la levetta parla alla creatura (su avanti, destra gira a destra, giù indietro); sostituisce la telecamera ferma | "No sense la camera fissa" | Leo |

@@ -22,7 +22,8 @@ Ultimo aggiornamento: 2026-12-15.
 - 2026-12-15: nome scelto all'inizio, puntatore con il nome sopra ogni giocatore.
 - 2026-12-15: il sound system va difeso: smontato = sconfitta, guardie tutte convertite = vittoria.
 - 2026-12-15: si sceglie una creatura all'inizio e si resta quella; le altre le guida il gioco.
-- 2026-12-15: un solo comando: tenendo premuto si corre dove si punta e intanto si spara dritto davanti; niente mira assistita.
+- 2026-12-15: un solo comando: tenendo premuto si corre e intanto si spara dritto davanti; niente mira assistita.
+- 2026-12-15: guida da dietro: telecamera sempre alle spalle; su avanti, destra gira a destra, giù indietro.
 
 ## Produzione
 - 2026-12-15: si pianifica prima di produrre; sei fasi con cancelli.

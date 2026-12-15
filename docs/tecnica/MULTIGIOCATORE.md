@@ -29,6 +29,20 @@ fuori dalla stessa wifi.
 Rischio noto: senza un server TURN alcune reti (certi operatori mobili) non riescono a collegare due telefoni
 direttamente. Prima prova sulla stessa wifi.
 
+## Livello 1 in rete (2026-12-15)
+Fatto in `app/src/rete/sala.ts`, pagina `livello-1/`. Test: `app/tests/livello-1-rete.test.mjs` (due schede).
+- **All'inizio si sceglie il nome**; sopra la creatura di ogni giocatore c'è un puntatore con il nome (oro per te,
+  azzurro per gli amici). Richiesta di Leo.
+- **Sala d'attesa**: "Gioca con gli amici" apre la partita e dà un link da condividere. 60 secondi per entrare e
+  scegliere la creatura; chi ha aperto può far partire prima con "Si parte". Chi non sceglie riceve una creatura a turno.
+- **Chi arriva a partita iniziata** aspetta la prossima ("Di nuovo insieme").
+- **Più di 4 giocatori**: la famiglia ha almeno 4 creature, ogni giocatore oltre il quarto ne aggiunge una, e le
+  guardie sono tante quante la famiglia.
+- **Se chi ha aperto esce**, la partita finisce per tutti (battito: un ping al secondo, 5 secondi di silenzio).
+- **Come viaggiano i dati**: qui gli eserciti sono piccoli, quindi l'host fa girare il gioco e spedisce lo stato intero
+  15 volte al secondo (circa 10 kB/s per amico); gli amici mandano solo i comandi (20 al secondo) e vedono le figure
+  scivolare fra un aggiornamento e l'altro. Per gli eserciti grandi (fase 4) resta la simulazione condivisa.
+
 ## Proposta tecnica di partenza
 - L'host simula la battaglia nel suo browser; gli altri si collegano con WebRTC.
 - Lo stato degli eserciti viaggia a gruppi (squadre, posizioni, conversioni), non creatura per creatura; ogni browser

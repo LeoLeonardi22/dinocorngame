@@ -38,9 +38,15 @@ for (const [nome, ctx] of [['computer', { viewport: { width: 1280, height: 720 }
   // 1. la scelta della creatura
   let page = await apri(ctx, nome, '');
   const vp = page.viewportSize();
+  // il nome, all'inizio
+  verifica(await page.locator('#campo-nome').isVisible(), `${nome}: all'inizio si sceglie il nome`);
+  await page.fill('#campo-nome', 'Leo');
+  await page.screenshot({ path: join(out, `livello-1-nome-${nome}.png`) });
+  await page.click('#form-nome button[type=submit]');
   await page.waitForSelector('#scelta .carta:not([disabled])', { timeout: 30000 });
-  const carte = await page.locator('#scelta .carta').all();
+  const carte = await page.locator('#scelta .carta[data-tipo]').all();
   verifica(carte.length === 2, `${nome}: si sceglie fra 2 creature`);
+  verifica(dentro(await page.locator('#amici').boundingBox(), vp), `${nome}: il bottone "Gioca con gli amici" sta dentro lo schermo`);
   for (const c of carte) verifica(dentro(await c.boundingBox(), vp), `${nome}: la carta "${(await c.textContent()).trim().split('\n')[0]}" sta dentro lo schermo`);
   await page.screenshot({ path: join(out, `livello-1-scelta-${nome}.png`) });
 

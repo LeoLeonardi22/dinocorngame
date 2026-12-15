@@ -1,25 +1,34 @@
-// Livello 1 giocabile: scelta della creatura, comandi (tastiera o tocco), giro del gioco, schermate di fine.
+// Livello 1 giocabile: nome, scelta della creatura, da soli o con gli amici, comandi, giro del gioco, schermate di fine.
 // Un solo comando (Leo): tenendo premuto la creatura va dove punti e intanto spara.
-// Parametri utili per le prove (nell'indirizzo): ?creatura=dino|unicorno salta la scelta;
-// ?auto=1 gioca da solo (per i test); ?veloce=3 accelera il tempo; ?tocco=1 mostra i comandi a tocco anche al computer.
+//
+// Con gli amici: chi apre la partita ("host") fa girare il gioco e manda lo stato; gli amici mandano i comandi.
+// Parametri utili (nell'indirizzo): ?creatura=dino|unicorno salta nome e scelta (da soli); ?auto=1 gioca da solo (test);
+// ?veloce=3 accelera il tempo; ?tocco=1 mostra la levetta anche al computer;
+// ?unisciti=<codice> entra nella partita di un amico; ?rete=locale&stanza=x usa due schede (solo test).
 
 import './livello.css';
 import { ScenaLivello } from '../scena/livello';
 import { aggiorna, bersaglio, giocatore, nuovoLivello, type Comandi, type Livello, type Tipo } from '../nucleo/livello';
+import { Sala, pulisciNome, type Posto } from '../rete/sala';
+import { trasportoLocale, trasportoPeer } from '../rete/trasporto';
 
 const parametri = new URLSearchParams(location.search);
 const AUTO = parametri.get('auto') === '1';
 const VELOCE = Math.max(1, Math.min(10, Number(parametri.get('veloce') ?? 1)));
 const TOCCO = parametri.get('tocco') === '1' || matchMedia('(pointer: coarse)').matches;
+const UNISCITI = parametri.get('unisciti') ?? undefined;
+const LOCALE = parametri.get('rete') === 'locale';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('scena');
+const NOMI: Record<Tipo, string> = { dino: 'Piccolo dino', unicorno: 'Pony unicorno' };
 
 // ---------------------------------------------------------------- comandi
 let colpiSparati = 0; // per i test
 const comandi: Comandi = { mx: 0, my: 0, dirCamera: Math.PI };
 const tasti = new Set<string>();
 addEventListener('keydown', (e) => {
+  if (e.target instanceof HTMLInputElement) return; // mentre si scrive il nome non ci si muove
   tasti.add(e.code);
   if (e.code === 'Space') e.preventDefault();
 });
@@ -69,10 +78,9 @@ function preparaTocco(): void {
   });
   zona.addEventListener('pointerup', rilascia);
   zona.addEventListener('pointercancel', rilascia);
-
 }
 
-function leggiComandi(l: Livello): void {
+function leggiComandi(l: Livello, mio: string): void {
   let mx = levetta.x;
   let my = levetta.y;
   if (tasti.has('KeyA') || tasti.has('ArrowLeft')) mx -= 1;
@@ -81,12 +89,12 @@ function leggiComandi(l: Livello): void {
   if (tasti.has('KeyS') || tasti.has('ArrowDown')) my -= 1;
   comandi.mx = mx;
   comandi.my = my;
-  if (AUTO) pilotaAutomatico(l);
+  if (AUTO) pilotaAutomatico(l, mio);
 }
 
 /** Per i test: va verso la guardia più vicina (e così spara). */
-function pilotaAutomatico(l: Livello): void {
-  const p = giocatore(l);
+function pilotaAutomatico(l: Livello, mio: string): void {
+  const p = giocatore(l, mio);
   const i = bersaglio(l, p.x, p.z, p.dir, Math.PI, 200);
   if (i < 0) {
     comandi.mx = comandi.my = 0;
@@ -111,14 +119,38 @@ function aggiornaHud(l: Livello): void {
   $('totale').textContent = String(l.guardie.length);
 }
 
-function mostraFine(l: Livello): void {
-  const vinto = l.esito === 'vittoria';
-  $('titolo-fine').textContent = vinto ? 'La festa è salva!' : 'Hanno smontato il sound system';
-  $('testo-fine').textContent = vinto
-    ? `Tutte le ${l.guardie.length} guardie sono passate dalla vostra parte e ballano con voi.`
-    : 'Riprova: convertile prima che arrivino alle casse. Tieni premuto e punta verso di loro: mentre corri, spari.';
-  $('fine').hidden = false;
-  $('rigioca').focus();
+const schermi = ['nome', 'scelta', 'sala', 'fine'] as const;
+function mostra(quale: (typeof schermi)[number] | null): void {
+  for (const s of schermi) $(s).hidden = s !== quale;
+  document.querySelector<HTMLElement>('.hud')!.hidden = quale !== null && quale !== 'fine';
+}
+
+/** Interpolazione per gli amici: lo stato arriva 15 volte al secondo, il disegno 60; le figure scivolano verso lo stato nuovo. */
+function avvicina(vista: Livello | null, arrivato: Livello, nuovo: boolean, dt: number): Livello {
+  if (!vista || vista.creature.length !== arrivato.creature.length || vista.guardie.length !== arrivato.guardie.length) {
+    return structuredClone(arrivato);
+  }
+  const k = Math.min(1, dt * 14);
+  const angolo = (a: number, b: number) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
+  vista.creature.forEach((c, i) => {
+    const a = arrivato.creature[i];
+    Object.assign(c, { ...a, x: c.x + (a.x - c.x) * k, z: c.z + (a.z - c.z) * k, dir: angolo(c.dir, a.dir), passo: c.passo + (a.inMoto ? dt * 9 : 0) });
+  });
+  vista.guardie.forEach((g, i) => {
+    const a = arrivato.guardie[i];
+    Object.assign(g, { ...a, x: g.x + (a.x - g.x) * k, z: g.z + (a.z - g.z) * k, dir: angolo(g.dir, a.dir), passo: g.passo + dt * 6 });
+  });
+  if (nuovo) {
+    vista.colpi = structuredClone(arrivato.colpi);
+    vista.eventi = arrivato.eventi;
+  } else {
+    for (const c of vista.colpi) {
+      c.x += c.vx * dt;
+      c.z += c.vz * dt;
+    }
+  }
+  Object.assign(vista, { festa: arrivato.festa, energia: arrivato.energia, esito: arrivato.esito, t: vista.t + dt });
+  return vista;
 }
 
 // ---------------------------------------------------------------- avvio
@@ -126,64 +158,249 @@ async function avvia(): Promise<void> {
   const sc = new ScenaLivello(canvas);
   await sc.renderer.init();
   addEventListener('resize', () => sc.ridimensiona());
-  const caricamento = $('caricamento');
-  const carte = [...document.querySelectorAll<HTMLButtonElement>('#scelta .carta')];
-  carte.forEach((b) => (b.disabled = true));
-  await sc.carica();
-  caricamento.textContent = '';
-  carte.forEach((b) => (b.disabled = false));
 
-  let livello: Livello | null = null;
-  let scelta: Tipo = 'dino';
+  // --- il nome, una volta sola (resta nel telefono per la prossima volta)
+  const campoNome = $<HTMLInputElement>('campo-nome');
+  campoNome.value = localStorage.getItem('dinocorn-nome') ?? '';
+  let mioNome = '';
 
-  const inizia = (tipo: Tipo) => {
-    scelta = tipo;
-    livello = nuovoLivello(tipo);
-    sc.prepara(livello);
-    comandi.dirCamera = sc.dirCamera;
-    $('scelta').hidden = true;
-    $('fine').hidden = true;
-    document.querySelector<HTMLElement>('.hud')!.hidden = false;
-    $('aiuto').hidden = TOCCO;
-    if (TOCCO) preparaToccoUnaVolta();
-    document.body.dataset.stato = 'gioco';
-  };
-  let toccoPronto = false;
-  const preparaToccoUnaVolta = () => {
-    if (!toccoPronto) preparaTocco();
-    toccoPronto = true;
-  };
-
-  carte.forEach((b) => b.addEventListener('click', () => inizia(b.dataset.tipo as Tipo)));
-  $('rigioca').addEventListener('click', () => inizia(scelta));
-  $('cambia').addEventListener('click', () => {
-    $('fine').hidden = true;
-    $('scelta').hidden = false;
-    document.body.dataset.stato = 'scelta';
+  const carte = [...document.querySelectorAll<HTMLButtonElement>('#scelta .carta[data-tipo]')];
+  const carteSala = [...document.querySelectorAll<HTMLButtonElement>('#sala .carta[data-tipo]')];
+  const amici = $<HTMLButtonElement>('amici');
+  [...carte, amici].forEach((b) => (b.disabled = true));
+  const caricati = sc.carica().then(() => {
+    $('caricamento').textContent = '';
+    [...carte, amici].forEach((b) => (b.disabled = false));
   });
 
-  // anteprima dietro la schermata di scelta: il deserto con le creature ferme
+  let livello: Livello | null = null; // da soli e per l'host: il gioco vero
+  let vista: Livello | null = null; // per gli amici: quello che si vede
+  let ultimoArrivato: Livello | null = null;
+  let scelta: Tipo = 'dino';
+  let sala: Sala | null = null;
+  let mio = 'io';
+  let nomi: Record<string, string> = {};
+  let toccoPronto = false;
+  let esitoVisto = 'gioco';
+
+  const entraInGioco = () => {
+    comandi.dirCamera = sc.dirCamera;
+    mostra(null);
+    $('aiuto').hidden = TOCCO;
+    if (TOCCO && !toccoPronto) preparaTocco();
+    toccoPronto = true;
+    esitoVisto = 'gioco';
+    document.body.dataset.stato = 'gioco';
+  };
+
+  const iniziaDaSoli = (tipo: Tipo) => {
+    scelta = tipo;
+    mio = 'io';
+    nomi = { io: mioNome };
+    livello = nuovoLivello([{ id: mio, tipo }]);
+    sc.prepara(livello, mio, nomi);
+    entraInGioco();
+  };
+
+  // --- sala d'attesa
+  const aggiornaSala = () => {
+    if (!sala) return;
+    const s = sala;
+    $('posti').replaceChildren(
+      ...s.posti.map((p: Posto) => {
+        const li = document.createElement('li');
+        const nome = document.createElement('strong');
+        const cosa = document.createElement('span');
+        nome.textContent = (p.id === s.io ? `${p.nome} (tu)` : p.nome) + (p.host ? ' · ha aperto la partita' : '');
+        cosa.textContent = p.tipo ? NOMI[p.tipo] : 'sta scegliendo…';
+        li.append(nome, cosa);
+        return li;
+      }),
+    );
+    const mioPosto = s.posti.find((p) => p.id === s.io);
+    carteSala.forEach((b) => b.setAttribute('aria-pressed', String(mioPosto?.tipo === b.dataset.tipo)));
+    $('giocatori-sala').textContent = `${s.posti.length} di 6 giocatori`;
+  };
+
+  const preparaPartitaInRete = (posti: Posto[]) => {
+    nomi = Object.fromEntries(posti.map((p) => [p.id, p.nome]));
+    mio = sala!.io;
+    vista = null;
+    ultimoArrivato = null;
+    if (sala!.host) {
+      livello = nuovoLivello(posti.map((p) => ({ id: p.id, tipo: p.tipo! })));
+      sc.prepara(livello, mio, nomi);
+      entraInGioco();
+    } else {
+      livello = null; // si prepara con il primo stato che arriva
+      $('stato-sala').textContent = 'Si parte!';
+    }
+  };
+
+  const apriSala = async (host: boolean) => {
+    mostra('sala');
+    $('stato-sala').textContent = host ? 'Apro la partita…' : 'Mi collego alla partita…';
+    $('invito').hidden = !host;
+    $('si-parte').hidden = !host;
+    try {
+      const stanza = parametri.get('stanza') ?? Math.random().toString(36).slice(2, 8);
+      const t = LOCALE ? trasportoLocale(UNISCITI ?? stanza, UNISCITI) : await trasportoPeer(UNISCITI);
+      sala = new Sala(t, host, mioNome);
+    } catch {
+      $('stato-sala').textContent = 'Non riesco a collegarmi. Controlla la connessione e riprova.';
+      return;
+    }
+    if (host) {
+      const link = new URL(location.href);
+      link.search = '';
+      link.searchParams.set('unisciti', sala.codice);
+      if (LOCALE) link.searchParams.set('rete', 'locale');
+      $<HTMLInputElement>('link').value = link.toString();
+      $('stato-sala').textContent = 'Manda il link agli amici: hanno tempo fino allo zero per entrare e scegliere.';
+    } else {
+      $('stato-sala').textContent = 'Scegli la tua creatura: si parte allo zero.';
+    }
+    sala.onSala = () => {
+      if (sala!.fase === 'sala') {
+        livello = null;
+        vista = null;
+        mostra('sala');
+      }
+      aggiornaSala();
+    };
+    sala.onVia = (posti) => preparaPartitaInRete(posti);
+    sala.onAttendi = () => {
+      mostra('sala');
+      $('stato-sala').textContent = 'La partita è già iniziata: entri alla prossima.';
+    };
+    sala.onHostUscito = () => {
+      livello = vista = null;
+      $('titolo-fine').textContent = 'Chi ha aperto la partita è uscito';
+      $('testo-fine').textContent = 'La partita è finita per tutti. Puoi giocare da solo o farti mandare un nuovo link.';
+      $('rigioca').hidden = true;
+      $('cambia').hidden = true;
+      $('da-solo').hidden = false;
+      mostra('fine');
+    };
+    aggiornaSala();
+  };
+
+  // --- bottoni
+  $('form-nome').addEventListener('submit', (e) => {
+    e.preventDefault();
+    mioNome = pulisciNome(campoNome.value) || 'Senza nome';
+    localStorage.setItem('dinocorn-nome', mioNome);
+    if (UNISCITI) void caricati.then(() => apriSala(false));
+    else mostra('scelta');
+  });
+  carte.forEach((b) => b.addEventListener('click', () => iniziaDaSoli(b.dataset.tipo as Tipo)));
+  amici.addEventListener('click', () => void apriSala(true));
+  carteSala.forEach((b) => b.addEventListener('click', () => sala?.scegli(b.dataset.tipo as Tipo)));
+  $('si-parte').addEventListener('click', () => {
+    if (sala?.host) preparaPartitaInRete(sala.parti());
+  });
+  $('condividi').addEventListener('click', async () => {
+    const url = $<HTMLInputElement>('link').value;
+    try {
+      if (navigator.share) await navigator.share({ title: 'DinoCorn', text: 'Vieni a difendere la festa con me!', url });
+      else {
+        await navigator.clipboard.writeText(url);
+        $('stato-sala').textContent = 'Link copiato: incollalo nella chat con gli amici.';
+      }
+    } catch {
+      /* condivisione annullata */
+    }
+  });
+  $('rigioca').addEventListener('click', () => {
+    if (sala?.host) sala.riapri();
+    else iniziaDaSoli(scelta);
+  });
+  $('cambia').addEventListener('click', () => {
+    mostra('scelta');
+    document.body.dataset.stato = 'scelta';
+  });
+  $('da-solo').addEventListener('click', () => location.assign(location.pathname));
+
+  const mostraFine = (l: Livello) => {
+    const vinto = l.esito === 'vittoria';
+    $('titolo-fine').textContent = vinto ? 'La festa è salva!' : 'Hanno smontato il sound system';
+    $('testo-fine').textContent = vinto
+      ? `Tutte le ${l.guardie.length} guardie sono passate dalla vostra parte e ballano con voi.`
+      : 'Riprova: convertile prima che arrivino alle casse. Tieni premuto e punta verso di loro: mentre corri, spari.';
+    const inRete = sala !== null;
+    $('rigioca').hidden = inRete && !sala!.host;
+    $('rigioca').querySelector('strong')!.textContent = inRete ? 'Di nuovo insieme' : 'Rigioca';
+    $('cambia').hidden = inRete;
+    $('da-solo').hidden = true;
+    if (inRete && !sala!.host) $('testo-fine').textContent += ' Aspettiamo chi ha aperto la partita.';
+    mostra('fine');
+    $('rigioca').focus();
+  };
+
+  // anteprima dietro le schermate: il deserto con le creature ferme
   const anteprima = nuovoLivello('dino');
-  sc.prepara(anteprima);
+  let anteprimaPronta = false;
+  void caricati.then(() => {
+    if (!livello && !vista) sc.prepara(anteprima, 'io', {});
+    anteprimaPronta = true;
+  });
+  if (UNISCITI) $('benvenuto').textContent = 'Un amico ti ha invitato a difendere la festa. Come ti chiami?';
+  mostra('nome');
 
   let prima = performance.now();
   sc.renderer.setAnimationLoop((ora) => {
     const dt = Math.min(0.05, (ora - prima) / 1000);
     prima = ora;
+
+    // sala: conto alla rovescia, e l'host fa partire quando scade
+    if (sala && sala.fase === 'sala') {
+      const s = sala.secondiRimasti;
+      $('conto').textContent = s > 0 ? `Si parte tra ${s} s` : 'Si parte!';
+      if (sala.host && s === 0) preparaPartitaInRete(sala.parti());
+    }
+
+    // amico: disegna lo stato che arriva dall'host e gli manda i comandi
+    if (sala && !sala.host && sala.fase === 'gioco' && sala.statoRicevuto) {
+      const arrivato = sala.statoRicevuto;
+      const nuovo = arrivato !== ultimoArrivato;
+      ultimoArrivato = arrivato;
+      const primaVolta = !vista;
+      vista = avvicina(vista, arrivato, nuovo, dt);
+      if (primaVolta) {
+        sc.prepara(vista, mio, nomi);
+        entraInGioco();
+      }
+      leggiComandi(vista, mio);
+      comandi.dirCamera = sc.dirCamera;
+      sala.mandaComandi(comandi);
+      sc.disegna(vista, dt, Math.hypot(comandi.mx, comandi.my) <= 0.12);
+      for (const e of vista.eventi) if (e.tipo === 'sparo' && e.id === mio) colpiSparati++;
+      vista.eventi = [];
+      aggiornaHud(vista);
+      if (esitoVisto === 'gioco' && vista.esito !== 'gioco') {
+        esitoVisto = vista.esito;
+        document.body.dataset.stato = vista.esito;
+        const l = vista;
+        setTimeout(() => mostraFine(l), 1200);
+      }
+      return;
+    }
+
     if (!livello) {
-      sc.disegna(anteprima, dt);
+      if (anteprimaPronta) sc.disegna(anteprima, dt);
       return;
     }
     const l = livello;
-    leggiComandi(l);
+    leggiComandi(l, mio);
     const eraInGioco = l.esito === 'gioco';
     for (let k = 0; k < VELOCE; k++) {
       comandi.dirCamera = sc.dirCamera;
-      aggiorna(l, comandi, dt);
+      aggiorna(l, sala ? { ...sala.comandi, [mio]: comandi } : comandi, dt);
     }
     const comanda = Math.hypot(comandi.mx, comandi.my) > 0.12;
     sc.disegna(l, dt, !comanda);
-    for (const e of l.eventi) if (e.tipo === 'sparo' && e.giocatore) colpiSparati++;
+    for (const e of l.eventi) if (e.tipo === 'sparo' && e.id === mio) colpiSparati++;
+    sala?.mandaStato(l);
     l.eventi.length = 0;
     aggiornaHud(l);
     if (eraInGioco && l.esito !== 'gioco') {
@@ -194,26 +411,44 @@ async function avvia(): Promise<void> {
 
   // aggancio per i test automatici
   (window as unknown as { __livello: unknown }).__livello = {
-    stato: () =>
-      livello && {
-        esito: livello.esito,
-        festa: livello.festa,
-        convertite: livello.guardie.filter((g) => g.stato === 'convertita').length,
-        giocatore: giocatore(livello).tipo,
-        t: livello.t,
-      },
+    stato: () => {
+      const l = livello ?? vista;
+      return (
+        l && {
+          esito: l.esito,
+          festa: l.festa,
+          convertite: l.guardie.filter((g) => g.stato === 'convertita').length,
+          giocatore: giocatore(l, mio).tipo,
+          creature: l.creature.length,
+          persone: l.creature.filter((c) => c.giocatore).length,
+          t: l.t,
+        }
+      );
+    },
     motore: () => sc.backend(),
     colpi: () => colpiSparati,
     // per i test della levetta: dove sta il giocatore e dove punta la destra dello schermo nel mondo
-    posizione: () => livello && { x: giocatore(livello).x, z: giocatore(livello).z },
+    posizione: () => {
+      const l = livello ?? vista;
+      return l && { x: giocatore(l, mio).x, z: giocatore(l, mio).z };
+    },
+    /** posizione di un giocatore qualsiasi per id (test di rete, lato host) */
+    posizioneDi: (id: string) => livello && { x: giocatore(livello, id).x, z: giocatore(livello, id).z },
+    sala: () => sala && { io: sala.io, posti: sala.posti, fase: sala.fase, kb: sala.kbAlSecondo },
     destraSchermo: () => {
       const e = sc.camera.matrixWorld.elements;
       return { x: e[0], z: e[2] };
     },
   };
   document.body.dataset.pronta = 'si';
+
+  // scorciatoia per i test e per chi rigioca: ?creatura= salta nome e scelta
   const subito = parametri.get('creatura');
-  if (subito === 'dino' || subito === 'unicorno') inizia(subito);
+  if ((subito === 'dino' || subito === 'unicorno') && !UNISCITI) {
+    mioNome = localStorage.getItem('dinocorn-nome') || 'Tu';
+    await caricati;
+    iniziaDaSoli(subito);
+  }
 }
 
 void avvia();

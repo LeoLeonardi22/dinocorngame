@@ -26,3 +26,6 @@ cancellano. Il riassunto da leggere è `DECISIONI_ATTIVE.md`.
 | 2026-12-15 | Si sceglie una creatura all'inizio e si resta quella; le altre le guida il gioco | Scelta di Leo (opzione b) | Leo |
 | 2026-12-15 | Sul telefono: levetta a sinistra, tasto "magia" a destra, mira assistita verso la guardia davanti | Comandi semplici per chi gioca col pollice | Leo |
 | 2026-12-15 | Comandi unificati: un solo comando, tenendo premuto si corre dove si punta e si spara dritto davanti; niente tasto magia, niente mira assistita | Leo ha provato il pacchetto 1 sul telefono; sostituisce la decisione levetta + tasto + mira assistita | Leo |
+| 2026-12-15 | Multigiocatore del livello 1 prima dell'HUD in Figma; l'interfaccia la fa Claude ("la UX è semplice") | Scelta di Leo | Leo |
+| 2026-12-15 | Sala d'attesa: 60 s per entrare, "Si parte" per partire prima; chi arriva tardi aspetta la prossima; oltre 4 giocatori ognuno aggiunge una creatura e una guardia | Opzioni 1a, 2a, 3a | Leo |
+| 2026-12-15 | Il nome si sceglie all'inizio; un puntatore con il nome sopra la creatura di ogni giocatore | Gli amici si riconoscono | Leo |

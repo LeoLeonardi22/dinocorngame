@@ -27,11 +27,21 @@
       <p class="aiuto aiuto-tocco">Tieni premuto e trascina: corri e fai magia</p>
     </div>
 
-    <!-- Scelta della creatura: si sceglie una volta e si resta quella (decisione di Leo) -->
-    <section id="scelta" class="schermo" aria-labelledby="titolo-scelta">
-      <h1 id="titolo-scelta">DinoCorn · Livello 1</h1>
-      <p>Le guardie stanno arrivando per smontare il sound system. Convertile tutte con la tua magia prima che ci riescano.</p>
-      <h2>Chi vuoi essere?</h2>
+    <!-- Il nome, all'inizio: comparirà sopra la tua creatura, così gli amici ti riconoscono (richiesta di Leo) -->
+    <section id="nome" class="schermo" aria-labelledby="titolo-nome">
+      <h1 id="titolo-nome">DinoCorn · Livello 1</h1>
+      <p id="benvenuto">Le guardie stanno arrivando per smontare il sound system. Come ti chiami?</p>
+      <form id="form-nome" class="form-nome">
+        <label for="campo-nome" class="nascosto">Il tuo nome</label>
+        <input id="campo-nome" name="nome" type="text" maxlength="14" autocomplete="nickname" placeholder="Il tuo nome" required enterkeyhint="go" />
+        <button type="submit" class="carta primaria"><strong>Avanti</strong></button>
+      </form>
+    </section>
+
+    <!-- Da soli: si sceglie la creatura e si parte. Oppure si apre una partita con gli amici -->
+    <section id="scelta" class="schermo" hidden aria-labelledby="titolo-scelta">
+      <h1 id="titolo-scelta">Chi vuoi essere?</h1>
+      <p>Convertile tutte con la tua magia prima che smontino il sound system.</p>
       <div class="carte">
         <button type="button" class="carta" data-tipo="dino">
           <strong>Piccolo dino</strong>
@@ -42,7 +52,26 @@
           <span>Saltella e spara stelline dagli occhi</span>
         </button>
       </div>
+      <button type="button" id="amici" class="carta largo primaria"><strong>Gioca con gli amici</strong><span>Fino a 6, con un link</span></button>
       <p id="caricamento" class="piccolo" role="status">Carico le creature…</p>
+    </section>
+
+    <!-- Sala d'attesa: chi apre manda il link; tutti scelgono la creatura entro il tempo -->
+    <section id="sala" class="schermo" hidden aria-labelledby="titolo-sala">
+      <h1 id="titolo-sala">Sala d'attesa</h1>
+      <p id="conto" class="conto" aria-live="polite"></p>
+      <p id="stato-sala" class="piccolo" role="status"></p>
+      <div id="invito" class="invito" hidden>
+        <input id="link" type="text" readonly aria-label="Link di invito" />
+        <button type="button" id="condividi" class="carta primaria"><strong>Condividi il link</strong></button>
+      </div>
+      <h2 id="giocatori-sala">1 di 6 giocatori</h2>
+      <ul id="posti" class="posti"></ul>
+      <div class="carte">
+        <button type="button" class="carta" data-tipo="dino" aria-pressed="false"><strong>Piccolo dino</strong><span>Bolle</span></button>
+        <button type="button" class="carta" data-tipo="unicorno" aria-pressed="false"><strong>Pony unicorno</strong><span>Stelline</span></button>
+      </div>
+      <button type="button" id="si-parte" class="carta largo primaria" hidden><strong>Si parte</strong><span>Senza aspettare lo zero</span></button>
     </section>
 
     <!-- Fine partita -->
@@ -52,6 +81,7 @@
       <div class="carte">
         <button type="button" id="rigioca" class="carta primaria"><strong>Rigioca</strong></button>
         <button type="button" id="cambia" class="carta"><strong>Cambia creatura</strong></button>
+        <button type="button" id="da-solo" class="carta primaria" hidden><strong>Gioca da solo</strong></button>
       </div>
     </section>
 

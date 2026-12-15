@@ -24,8 +24,8 @@ Stati: ✅ fatto · ▶ prossimo · ○ in fila · 👤 serve una scelta di Leo 
 | | Cosa | Note |
 |---|---|---|
 | ✅ | Progetto TypeScript + Vite + Three.js (WebGPU con ripiego WebGL 2) in `app/`, accanto al prototipo | Il prototipo resta giocabile finché la fetta verticale non lo sostituisce |
-| ▶ | Scena di prova: fatta (`prova-eserciti/`); manca la misura di Leo sull'iPhone e sul Mac. Animazione ancora calcolata sul processore: se non regge, si sposta sulla GPU | Misure sul Mac e sull'iPhone di Leo |
-| ▶ | Prova di rete: fatta (bottone "Invita amici", due modi a confronto, test in due schede); manca la prova di Leo con più telefoni | `../tecnica/MULTIGIOCATORE.md` |
+| ✅ | Scena di prova: 50.001 creature sull'iPhone di Leo, 97% sopra 30 fps, WebGPU (2026-12-15) | Il limite vero non è ancora trovato | Misure sul Mac e sull'iPhone di Leo |
+| ✅ | Prova di rete: 3 giocatori, 0,4 kB/s, 21 ms (Leo, 2026-12-15) | Da riprovare con 6 e fuori dalla stessa wifi |
 | ✅ | Confronto con Godot: non serve, deciso da Leo il 2026-12-15 | |
 | ○ | Una creatura "eroe" a piena definizione da RPG, per verificare qualità del modello e costo sull'iPhone | Catena da provare: scheda della creatura con Midjourney (Leo), modello di base da immagine a 3D, rifinitura in Blender (`../tecnica/ARCHITETTURA.md`) |
 | ✅ | Test Playwright con screenshot e la domanda "si vede, si capisce?" (`app/tests/`) | Anche in automatico su GitHub |

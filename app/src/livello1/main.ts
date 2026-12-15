@@ -93,7 +93,7 @@ function pilotaAutomatico(l: Livello): void {
   }
   const g = l.guardie[i];
   const d = Math.hypot(g.x - p.x, g.z - p.z);
-  const voluta = Math.atan2(g.x - p.x, g.z - p.z) - comandi.dirCamera;
+  const voluta = comandi.dirCamera - Math.atan2(g.x - p.x, g.z - p.z); // l'inverso di come le regole leggono la levetta
   const forza = d > 2.5 ? 1 : 0.3;
   comandi.mx = Math.sin(voluta) * forza;
   comandi.my = Math.cos(voluta) * forza;
@@ -202,6 +202,12 @@ async function avvia(): Promise<void> {
       },
     motore: () => sc.backend(),
     colpi: () => colpiSparati,
+    // per i test della levetta: dove sta il giocatore e dove punta la destra dello schermo nel mondo
+    posizione: () => livello && { x: giocatore(livello).x, z: giocatore(livello).z },
+    destraSchermo: () => {
+      const e = sc.camera.matrixWorld.elements;
+      return { x: e[0], z: e[2] };
+    },
   };
   document.body.dataset.pronta = 'si';
   const subito = parametri.get('creatura');

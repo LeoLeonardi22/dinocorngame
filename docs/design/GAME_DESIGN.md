@@ -43,3 +43,5 @@ Il concept completo, con le immagini di riferimento: https://claude.ai/artifact/
 - Le creature guidate dal gioco aiutano ma da sole non bastano: senza il giocatore la festa si perde.
 - Numeri di taratura in `app/src/nucleo/livello.ts` (`REGOLE`) *(ipotesi da provare)*: 5 colpi per convertire, guardie a
   36 m, circa 20 secondi prima che arrivino.
+- Comandi (Leo, dopo la prima prova): un solo comando. Tenendo premuto e trascinando (telefono) o tenendo premuti
+  WASD (computer) si corre e intanto si spara dritto davanti. Niente mira assistita: si mira girando la creatura.

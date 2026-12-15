@@ -51,10 +51,17 @@ for (const [nome, ctx] of [['computer', { viewport: { width: 1280, height: 720 }
   verifica(s?.giocatore === 'unicorno' && s.esito === 'gioco', `${nome}: si gioca con il pony unicorno (${JSON.stringify(s)})`);
   verifica(dentro(await page.locator('.hud').boundingBox(), vp), `${nome}: l'HUD sta dentro lo schermo`);
   if (nome === 'iphone') {
-    const magia = await page.locator('#magia').boundingBox();
     const lev = await page.locator('#levetta').boundingBox();
-    verifica(dentro(magia, vp) && magia.width >= 44, `${nome}: tasto della magia dentro lo schermo e grande abbastanza (${Math.round(magia.width)} px)`);
-    verifica(dentro(lev, vp) && lev.x + lev.width < magia.x, `${nome}: levetta a sinistra, magia a destra, senza sovrapporsi`);
+    verifica(dentro(lev, vp), `${nome}: la levetta sta dentro lo schermo`);
+    verifica((await page.locator('#magia').count()) === 0, `${nome}: un solo comando, niente tasto magia separato`);
+    // tenendo premuto e trascinando verso l'alto si corre e si spara insieme
+    const cx = lev.x + lev.width / 2, cy = lev.y + lev.height / 2;
+    const prima = await page.evaluate(() => window.__livello.colpi());
+    await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx, cy - 50, { steps: 4 });
+    await page.waitForTimeout(1200);
+    const dopo = await page.evaluate(() => window.__livello.colpi());
+    await page.mouse.up();
+    verifica(dopo > prima, `${nome}: tenendo premuta la levetta la creatura spara da sola (${dopo - prima} colpi)`);
   } else {
     verifica(await page.locator('#aiuto').isVisible(), `${nome}: al computer si vedono i tasti da usare`);
   }

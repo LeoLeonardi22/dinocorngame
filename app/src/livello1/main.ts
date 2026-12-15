@@ -1,4 +1,5 @@
 // Livello 1 giocabile: scelta della creatura, comandi (tastiera o tocco), giro del gioco, schermate di fine.
+// Un solo comando (Leo): tenendo premuto la creatura va dove punti e intanto spara.
 // Parametri utili per le prove (nell'indirizzo): ?creatura=dino|unicorno salta la scelta;
 // ?auto=1 gioca da solo (per i test); ?veloce=3 accelera il tempo; ?tocco=1 mostra i comandi a tocco anche al computer.
 
@@ -15,7 +16,8 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const canvas = $<HTMLCanvasElement>('scena');
 
 // ---------------------------------------------------------------- comandi
-const comandi: Comandi = { mx: 0, my: 0, spara: false, dirCamera: Math.PI };
+let colpiSparati = 0; // per i test
+const comandi: Comandi = { mx: 0, my: 0, dirCamera: Math.PI };
 const tasti = new Set<string>();
 addEventListener('keydown', (e) => {
   tasti.add(e.code);
@@ -25,7 +27,6 @@ addEventListener('keyup', (e) => tasti.delete(e.code));
 addEventListener('blur', () => tasti.clear());
 
 let levetta = { x: 0, y: 0 };
-let magiaPremuta = false;
 
 function preparaTocco(): void {
   $('tocco').hidden = false;
@@ -49,8 +50,8 @@ function preparaTocco(): void {
     // la levetta compare sotto il pollice, dove tocca
     cx = e.clientX;
     cy = e.clientY;
-    base.style.left = `${cx - 64}px`;
-    base.style.top = `${cy - 64}px`;
+    base.style.left = `${cx - 56}px`;
+    base.style.top = `${cy - 56}px`;
     base.style.bottom = 'auto';
   });
   zona.addEventListener('pointermove', (e) => {
@@ -68,20 +69,6 @@ function preparaTocco(): void {
   zona.addEventListener('pointerup', rilascia);
   zona.addEventListener('pointercancel', rilascia);
 
-  const magia = $('magia');
-  const giu = (e: PointerEvent) => {
-    magia.setPointerCapture(e.pointerId);
-    magiaPremuta = true;
-    magia.dataset.premuto = 'true';
-  };
-  const su = () => {
-    magiaPremuta = false;
-    magia.dataset.premuto = 'false';
-  };
-  magia.addEventListener('pointerdown', giu);
-  magia.addEventListener('pointerup', su);
-  magia.addEventListener('pointercancel', su);
-  magia.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
 function leggiComandi(l: Livello): void {
@@ -93,15 +80,13 @@ function leggiComandi(l: Livello): void {
   if (tasti.has('KeyS') || tasti.has('ArrowDown')) my -= 1;
   comandi.mx = mx;
   comandi.my = my;
-  comandi.spara = magiaPremuta || tasti.has('Space') || tasti.has('KeyJ');
   if (AUTO) pilotaAutomatico(l);
 }
 
-/** Per i test: va verso la guardia più vicina e spara. */
+/** Per i test: va verso la guardia più vicina (e così spara). */
 function pilotaAutomatico(l: Livello): void {
   const p = giocatore(l);
   const i = bersaglio(l, p.x, p.z, p.dir, Math.PI, 200);
-  comandi.spara = i >= 0;
   if (i < 0) {
     comandi.mx = comandi.my = 0;
     return;
@@ -109,7 +94,7 @@ function pilotaAutomatico(l: Livello): void {
   const g = l.guardie[i];
   const d = Math.hypot(g.x - p.x, g.z - p.z);
   const voluta = Math.atan2(g.x - p.x, g.z - p.z) - comandi.dirCamera;
-  const forza = d > 9 ? 1 : 0;
+  const forza = d > 2.5 ? 1 : 0.3;
   comandi.mx = Math.sin(voluta) * forza;
   comandi.my = Math.cos(voluta) * forza;
 }
@@ -130,7 +115,7 @@ function mostraFine(l: Livello): void {
   $('titolo-fine').textContent = vinto ? 'La festa è salva!' : 'Hanno smontato il sound system';
   $('testo-fine').textContent = vinto
     ? `Tutte le ${l.guardie.length} guardie sono passate dalla vostra parte e ballano con voi.`
-    : 'Riprova: convertile prima che arrivino alle casse. Tieni premuta la magia e muoviti verso di loro.';
+    : 'Riprova: convertile prima che arrivino alle casse. Tieni premuto e punta verso di loro: mentre corri, spari.';
   $('fine').hidden = false;
   $('rigioca').focus();
 }
@@ -196,6 +181,7 @@ async function avvia(): Promise<void> {
       aggiorna(l, comandi, dt);
     }
     sc.disegna(l, dt);
+    for (const e of l.eventi) if (e.tipo === 'sparo' && e.giocatore) colpiSparati++;
     l.eventi.length = 0;
     aggiornaHud(l);
     if (eraInGioco && l.esito !== 'gioco') {
@@ -215,6 +201,7 @@ async function avvia(): Promise<void> {
         t: livello.t,
       },
     motore: () => sc.backend(),
+    colpi: () => colpiSparati,
   };
   document.body.dataset.pronta = 'si';
   const subito = parametri.get('creatura');

@@ -25,3 +25,4 @@ cancellano. Il riassunto da leggere è `DECISIONI_ATTIVE.md`.
 | 2026-12-15 | Livello 1: il sound system va difeso; se le guardie lo smontano si perde, se sono tutte convertite si vince | Dà un motivo per muoversi e una tensione | Leo |
 | 2026-12-15 | Si sceglie una creatura all'inizio e si resta quella; le altre le guida il gioco | Scelta di Leo (opzione b) | Leo |
 | 2026-12-15 | Sul telefono: levetta a sinistra, tasto "magia" a destra, mira assistita verso la guardia davanti | Comandi semplici per chi gioca col pollice | Leo |
+| 2026-12-15 | Comandi unificati: un solo comando, tenendo premuto si corre dove si punta e si spara dritto davanti; niente tasto magia, niente mira assistita | Leo ha provato il pacchetto 1 sul telefono; sostituisce la decisione levetta + tasto + mira assistita | Leo |

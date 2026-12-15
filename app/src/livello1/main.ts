@@ -154,8 +154,26 @@ function avvicina(vista: Livello | null, arrivato: Livello, nuovo: boolean, dt: 
   return vista;
 }
 
+// ---------------------------------------------------------------- versione
+/** Se sul sito c'è una build più nuova di quella in memoria al telefono, ricarica (la pagina resta in cache 10 minuti). */
+async function controllaVersione(): Promise<void> {
+  $('versione').textContent = `v ${__VERSIONE__}`;
+  try {
+    const r = await fetch(`versione.json?t=${Date.now()}`, { cache: 'no-store' });
+    const { versione } = (await r.json()) as { versione: string };
+    if (versione !== __VERSIONE__ && parametri.get('v') !== versione) {
+      const u = new URL(location.href);
+      u.searchParams.set('v', versione); // indirizzo nuovo = niente cache
+      location.replace(u.toString());
+    }
+  } catch {
+    /* in locale o senza rete: si gioca con quello che c'è */
+  }
+}
+
 // ---------------------------------------------------------------- avvio
 async function avvia(): Promise<void> {
+  void controllaVersione();
   const sc = new ScenaLivello(canvas);
   await sc.renderer.init();
   addEventListener('resize', () => sc.ridimensiona());

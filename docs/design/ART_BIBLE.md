@@ -75,5 +75,15 @@ drag queen, ragazzo con harness o hippie, senza traccia della divisa.
 - Pannelli scuri (`--c-notte`) con bordi d'oro sottili, come i finimenti delle creature *(proposta)*.
 - Componenti disegnati in Figma, collegati al codice con Code Connect.
 
-## 8. Originalità
+## 8. Creatura eroe: DinoCorn alato
+Prima scheda da più lati, fatta da Leo con Midjourney il 2026-12-15: `riferimenti/eroe-dinocorn-alato-scheda.png`.
+Corpo da sauropode con testa da unicorno, corno a spirale d'oro, criniera arcobaleno, scaglie pastello iridescenti,
+cristalli sulla schiena, finimenti d'oro con gemme, ali di piume (chiuse di lato, aperte da dietro). Rispetta le regole
+"mai draghi". Catena verso il 3D in `../tecnica/ARCHITETTURA.md`.
+
+Prima versione 3D (2026-12-15), fatta solo con lo script `3dmodels/eroe/dinocorn_alato.py`: circa 23.500 triangoli
+(7.000 nella versione lontana), macchie pastello morbide, occhi grandi e gentili, ali di piume che si piegano lungo il
+fianco a riposo e battono in volo. Più semplice della scheda: muso, criniera e piume sono a grandi forme.
+
+## 9. Originalità
 Design nostri: i piccoli unicorni colorati non devono somigliare a personaggi di franchise esistenti (dal concept).

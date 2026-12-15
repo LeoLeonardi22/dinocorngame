@@ -30,14 +30,20 @@ index.html, js/, css/, lib/   prototipo v1, finché la fetta verticale non lo so
 
 ## Catena dei modelli 3D
 
-Per le creature "eroe" da RPG (proposta, da provare nella fase 2):
+Per le creature "eroe" da RPG:
 1. **Midjourney** (account di Leo): concept e scheda della creatura da più lati (fronte, lato, retro, tre quarti), nella tavolozza della bibbia artistica.
-2. **Da immagine a 3D**: uno strumento che trasforma la scheda in un modello di base (da scegliere nella fase 2).
+2. **Modello di base fatto da script** (scelta del 2026-12-15: Meshy e simili sono a pagamento, niente spese).
+   Il corpo è fatto di metaball (sfere che si fondono in una pelle liscia) lungo colonna, zampe e testa; corno,
+   criniera, cristalli, finimenti e ali di piume sono pezzi disposti da regole. Primo esempio:
+   `3dmodels/eroe/dinocorn_alato.py`. Se un giorno servirà più dettaglio, si proverà un modello aperto e gratuito da
+   immagine a 3D fatto girare da Claude.
 3. **Blender, guidato da Claude con script**: pulizia, riduzione dei poligoni, scheletro, animazioni, materiali iridescenti, versioni a meno dettaglio per l'esercito lontano, export GLB.
 
 Per mondo, oggetti semplici e varianti dell'esercito resta la catena a script qui sotto.
 
-Script Python per Blender in `tools/models/` → sorgenti `.blend` in `3dmodels/` → export GLB in `assets/` → gioco.
+Script Python per Blender in `3dmodels/<cosa>/` → sorgenti `.blend` in `3dmodels/` (Git LFS) → GLB in `app/public/modelli/`
+(file normale, non LFS: GitHub Pages non serve i file LFS) → gioco.
+Senza Blender installato lo script gira anche con il modulo Python `bpy` (`pip install bpy`, Python 3.13).
 Blender gira senza finestra (`blender --background --python ...`), come in Orbita. Il connettore di Blender Lab serve
 per ispezionare le scene. Forma (Blender leggero per agenti, dicembre 2026) non è ufficiale e non fa animazioni:
 solo per bozze di oggetti.

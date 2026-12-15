@@ -9,7 +9,7 @@ import { extname, join, resolve } from 'node:path';
 const radice = resolve(import.meta.dirname, '../../prova-eserciti');
 const out = resolve(import.meta.dirname, 'out');
 await mkdir(out, { recursive: true });
-const tipi = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const tipi = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.glb': 'model/gltf-binary' };
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const file = join(radice, url.pathname === '/' ? 'index.html' : url.pathname);
@@ -30,6 +30,8 @@ for (const [nome, ctx] of [['computer', { viewport: { width: 1280, height: 720 }
   await page.goto(`${base}?n=800&orbita=0`);
   await page.waitForSelector('body[data-pronta="si"]', { timeout: 20000 });
   await page.waitForTimeout(2500);
+  const eroe = await page.waitForFunction(() => window.__prova.eroe() === 'glb', null, { timeout: 20000 }).then(() => 'glb', () => 'segnaposto');
+  verifica(eroe === 'glb', `${nome}: il DinoCorn alato vero (GLB) ha preso il posto del segnaposto (${eroe})`);
   const creature = await page.textContent('#creature');
   verifica(creature.replace(/\D/g, '') === String(800 + 200 + 1), `${nome}: il pannello conta 1.001 creature (legge "${creature}")`);
   const motore = await page.textContent('#motore');

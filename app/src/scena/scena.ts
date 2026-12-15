@@ -3,6 +3,7 @@
 
 import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { Esercito } from '../nucleo/esercito';
 
 /** Tavolozza da docs/design/ART_BIBLE.md, sezione 5. */
@@ -90,6 +91,9 @@ export class Scena {
   private famiglia: THREE.InstancedMesh;
   private scintille = new THREE.Group();
   private eroe = new THREE.Group();
+  private animazioniEroe: THREE.AnimationMixer | null = null;
+  /** "segnaposto" finché il modello vero non è arrivato, poi "glb". */
+  modelloEroe: 'segnaposto' | 'glb' = 'segnaposto';
   private soundSystem = new THREE.Group();
   orbita = true;
   private angolo = 0;
@@ -129,6 +133,7 @@ export class Scena {
     this.costruisciSoundSystem();
     this.costruisciScintille(1500);
     this.costruisciEroe();
+    void this.caricaEroe();
   }
 
   private costruisciSoundSystem(): void {
@@ -192,6 +197,27 @@ export class Scena {
     this.scene.add(this.eroe);
   }
 
+  /**
+   * Il DinoCorn alato vero: un GLB fatto con lo script Blender in 3dmodels/eroe/.
+   * Arriva dopo l'avvio (la prova parte subito con il segnaposto) e prende il suo posto.
+   */
+  private async caricaEroe(): Promise<void> {
+    try {
+      const gltf = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}modelli/dinocorn-alato.glb`);
+      const modello = gltf.scene;
+      modello.scale.setScalar(0.75); // alto circa 4,7 m, come il segnaposto
+      modello.traverse((o) => (o.frustumCulled = false)); // la mesh con scheletro si muove fuori dal suo riquadro
+      this.eroe.clear();
+      this.eroe.add(modello);
+      this.animazioniEroe = new THREE.AnimationMixer(modello);
+      const volo = gltf.animations.find((a) => a.name === 'volo');
+      if (volo) this.animazioniEroe.clipAction(volo).play();
+      this.modelloEroe = 'glb';
+    } catch (e) {
+      console.warn('[eroe] modello non caricato, resta il segnaposto', e);
+    }
+  }
+
   ridimensiona(): void {
     this.camera.aspect = window.innerWidth / window.innerHeight;
     this.camera.updateProjectionMatrix();
@@ -208,7 +234,8 @@ export class Scena {
     const r = 24;
     const ex = Math.sin(this.angolo) * r;
     const ez = Math.cos(this.angolo) * r;
-    this.eroe.position.set(ex, Math.sin(t * 2) * 0.15, ez);
+    this.animazioniEroe?.update(dt);
+    this.eroe.position.set(ex, 1.2 + Math.sin(t * Math.PI * 2) * 0.25, ez); // in volo: sale quando le ali battono
     this.eroe.rotation.y = Math.atan2(-ex, -ez);
     // in verticale (telefono) la telecamera si allontana, se no l'eroe copre l'esercito
     const verticale = this.camera.aspect < 1;

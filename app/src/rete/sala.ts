@@ -104,9 +104,16 @@ export class Sala {
   private ultimaRisposta = performance.now();
   private nomi = new Map<string, string>(); // anche di chi aspetta la prossima partita
   private eventiInAttesa: Livello['eventi'] = [];
+  /** ospite: la creatura toccata, anche prima che il collegamento con l'host sia pronto */
+  private sceltaVoluta: Tipo | null = null;
+  /** ospite: l'host ha risposto almeno una volta (sala o attesa). L'host è sempre collegato. */
+  collegato = false;
+  onErrore: (tipo: string) => void = () => {};
 
   constructor(private t: Trasporto, host: boolean, private nome: string) {
     this.host = host;
+    this.collegato = host;
+    t.onErrore = (tipo) => this.onErrore(tipo);
     if (host) {
       this.io = 'host';
       this.posti = [{ id: this.io, tipo: null, host: true, nome }];
@@ -117,6 +124,7 @@ export class Sala {
         this.versoHost = c;
         this.ultimaRisposta = performance.now();
         c.invia(impacchetta({ m: 'ciao', nome: this.nome }));
+        if (this.sceltaVoluta) c.invia(impacchetta({ m: 'scelta', tipo: this.sceltaVoluta }));
         return;
       }
       if (this.fase === 'gioco' || this.posti.length > MAX_OSPITI) {
@@ -173,6 +181,8 @@ export class Sala {
       this.mandaSala();
       this.onSala();
     } else {
+      // si ricorda la scelta: se il collegamento non è ancora pronto, parte appena c'è
+      this.sceltaVoluta = tipo;
       this.versoHost?.invia(impacchetta({ m: 'scelta', tipo }));
     }
   }
@@ -269,6 +279,11 @@ export class Sala {
         this.io = x.tuo;
         this.scadenza = performance.now() + x.restano;
         this.statoRicevuto = null;
+        this.collegato = true;
+        {
+          const mio = this.posti.find((p) => p.id === this.io);
+          if (this.sceltaVoluta && mio && mio.tipo !== this.sceltaVoluta) this.versoHost?.invia(impacchetta({ m: 'scelta', tipo: this.sceltaVoluta }));
+        }
         this.onSala();
         break;
       case 'via':
@@ -280,6 +295,7 @@ export class Sala {
         this.statoRicevuto = espandi(x.l);
         break;
       case 'attendi':
+        this.collegato = true;
         this.onAttendi();
         break;
       case 'ping':

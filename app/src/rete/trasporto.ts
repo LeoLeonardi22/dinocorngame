@@ -14,6 +14,8 @@ export interface Trasporto {
   onCollegato: (c: Collegamento) => void;
   onScollegato: (id: string) => void;
   onMessaggio: (da: string, dati: ArrayBuffer) => void;
+  /** qualcosa è andato storto dopo l'apertura (es. la partita non esiste più, rete che blocca) */
+  onErrore?: (tipo: string) => void;
   chiudi(): void;
 }
 
@@ -38,6 +40,7 @@ export async function trasportoPeer(unisciti?: string): Promise<Trasporto> {
     onMessaggio: () => {},
     chiudi: () => peer.destroy(),
   };
+  peer.on('error', (e: { type?: string }) => t.onErrore?.(e.type ?? 'errore'));
   const aggancia = (conn: DataConnection) => {
     conn.on('open', () => t.onCollegato({ id: conn.peer, invia: (d) => conn.send(d) }));
     conn.on('data', (d) => {

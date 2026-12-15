@@ -32,6 +32,7 @@ C = {k: hexc(v) for k, v in {
 def nuova_scena():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     MAT.clear()
+    APPOGGI.clear()
     MAT.update({
         'pastello': materiale('pastello', usa_vertici=True, ruvido=0.55),
         'lucido': materiale('lucido', usa_vertici=True, ruvido=0.12),
@@ -190,3 +191,114 @@ def esporta(oggetti, percorso):
     bpy.ops.export_scene.gltf(filepath=str(percorso), export_format='GLB', use_selection=True,
                               export_vertex_color='ACTIVE', export_apply=True, export_yup=True,
                               export_animations=False)
+
+
+# ---------------------------------------------------------------- attrezzi per il dettaglio "da RPG" (2026-12-15)
+def tubo(punti, seg=7, nome='tubo', mat='pastello', colore=None, punta=True):
+    """Un tubo morbido lungo una linea: punti = [((x, y, z), raggio), ...]. Serve per ciocche, code, dita, cinghie.
+    Con punta=True l'ultimo anello si chiude in un punto (ciocche che finiscono sottili)."""
+    bm = bmesh.new()
+    pts = [Vector(p) for p, _ in punti]
+    anelli = []
+    for i, (p, r) in enumerate(zip(pts, [r for _, r in punti])):
+        avanti = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        su = Vector((0, 0, 1)) if abs(avanti.z) < 0.9 else Vector((0, 1, 0))
+        x = avanti.cross(su).normalized()
+        y = x.cross(avanti).normalized()
+        anelli.append([bm.verts.new(p + (x * math.cos(a) + y * math.sin(a)) * r)
+                       for a in (k / seg * math.tau for k in range(seg))])
+    for a, b in zip(anelli, anelli[1:]):
+        for k in range(seg):
+            bm.faces.new((a[k], a[(k + 1) % seg], b[(k + 1) % seg], b[k]))
+    bm.faces.new(list(reversed(anelli[0])))
+    if punta:
+        fine = bm.verts.new(pts[-1] + (pts[-1] - pts[-2]).normalized() * punti[-1][1] * 1.5)
+        for k in range(seg):
+            bm.faces.new((anelli[-1][k], anelli[-1][(k + 1) % seg], fine))
+    else:
+        bm.faces.new(anelli[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return oggetto(bm, nome, mat, colore)
+
+
+def ciocca_curva(base, direzione, lung, raggio, piega, colore, passi=6, mat='pastello'):
+    """Ciocca di capelli o di criniera: parte da base verso 'direzione' e si piega verso il basso (gravità)."""
+    d = Vector(direzione).normalized()
+    p = Vector(base)
+    punti = []
+    for i in range(passi + 1):
+        t = i / passi
+        punti.append((p.copy(), raggio * (1 - t * 0.85)))
+        d = (d + Vector((0, 0, -piega / passi))).normalized()
+        p = p + d * (lung / passi)
+    return tubo(punti, 5, 'ciocca', mat, colore)
+
+
+def cristallo_prisma(base, alto, largo, colore, inclina=(0.0, 0.0), facce=6, mat='lucido'):
+    """Cristallo a prisma con punta, come quelli del DinoCorn alato: dalla base colorata verso la punta perla."""
+    bm = bmesh.new()
+    giro = [bm.verts.new((math.cos(k / facce * math.tau) * largo, math.sin(k / facce * math.tau) * largo, 0)) for k in range(facce)]
+    sopra = [bm.verts.new((v.co.x, v.co.y, alto)) for v in giro]
+    cima = bm.verts.new((0, 0, alto + largo * 1.4))
+    for k in range(facce):
+        bm.faces.new((giro[k], giro[(k + 1) % facce], sopra[(k + 1) % facce], sopra[k]))
+        bm.faces.new((sopra[k], sopra[(k + 1) % facce], cima))
+    bm.faces.new(list(reversed(giro)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bmesh.ops.rotate(bm, verts=bm.verts, cent=(0, 0, 0), matrix=Matrix.Rotation(inclina[0], 3, 'X') @ Matrix.Rotation(inclina[1], 3, 'Y'))
+    bmesh.ops.translate(bm, verts=bm.verts, vec=Vector(base))
+    ob = oggetto(bm, 'cristallo', mat)
+    b = Vector(base)
+    colora(ob, lambda co, n: (*Vector(colore[:3]).lerp(Vector(C['perla'][:3]), 0.75 * min(1, max(0, (co - b).length) / (alto + largo))), 1.0))
+    return ob
+
+
+def occhio_vivo(centro, raggio, iride, verso=Vector((0, -1, 0)), ciglia=False):
+    """Occhio grande e gentile: bianco, iride colorata, pupilla, due punti di luce e (a richiesta) ciglia."""
+    c = Vector(centro)
+    v = Vector(verso).normalized()
+    pezzi = [oggetto(ellissoide(c, (raggio,) * 3, 14, 10), 'bianco', 'lucido', C['bianco'])]
+    pezzi.append(oggetto(ellissoide(c + v * raggio * 0.62, (raggio * 0.72,) * 3, 14, 10), 'iride', 'lucido', iride))
+    pezzi.append(oggetto(ellissoide(c + v * raggio * 0.9, (raggio * 0.42,) * 3, 12, 8), 'pupilla', 'occhio'))
+    su = Vector((0, 0, 1))
+    lato = v.cross(su).normalized()
+    pezzi.append(oggetto(ellissoide(c + v * raggio * 1.15 + su * raggio * 0.32 + lato * raggio * 0.25, (raggio * 0.2,) * 3, 8, 5), 'luce', 'lucido', C['bianco']))
+    pezzi.append(oggetto(ellissoide(c + v * raggio * 1.12 - su * raggio * 0.25 - lato * raggio * 0.2, (raggio * 0.1,) * 3, 6, 4), 'luce', 'lucido', C['bianco']))
+    if ciglia:
+        for k in range(4):
+            a = -0.6 + k * 0.4
+            dir_c = (su * 1.0 + v * 0.6 + lato * a * 0.7).normalized()
+            p0 = c + (su * math.cos(a * 0.6) + lato * math.sin(a * 0.6)) * raggio * 0.95 + v * raggio * 0.3
+            pezzi.append(tubo([(p0, raggio * 0.07), (p0 + dir_c * raggio * 0.55, raggio * 0.03)], 4, 'ciglia', 'pastello', C['nero']))
+    return pezzi
+
+
+def appoggia(corpo, punto, fuori=0.0):
+    """Il punto della pelle più vicino a 'punto', spostato di 'fuori' lungo la normale: per narici, bocca, gemme
+    che devono stare sulla superficie e non galleggiare davanti al muso."""
+    from mathutils.bvhtree import BVHTree
+    if corpo.name not in APPOGGI:
+        APPOGGI[corpo.name] = BVHTree.FromObject(corpo, bpy.context.evaluated_depsgraph_get())
+    co, n, _, _ = APPOGGI[corpo.name].find_nearest(Vector(punto))
+    return co + n * fuori
+
+
+APPOGGI = {}
+
+
+def fascia(corpo, z, spessore, colore, mat='lucido', fuori=0.01, inclina=0.0, seg=28, centro=(0.0, 0.0)):
+    """Cintura o cinghia che gira attorno al corpo aderendo alla pelle: raggi dal centro verso fuori, all'altezza z
+    (inclina alza il davanti), e il tubo passa dove ogni raggio esce dalla pelle."""
+    from mathutils.bvhtree import BVHTree
+    if corpo.name not in APPOGGI:
+        APPOGGI[corpo.name] = BVHTree.FromObject(corpo, bpy.context.evaluated_depsgraph_get())
+    albero = APPOGGI[corpo.name]
+    punti = []
+    for k in range(seg + 2):
+        a = k / seg * math.tau
+        d = Vector((math.cos(a), math.sin(a), 0))
+        o = Vector((centro[0], centro[1], z - math.sin(a) * inclina))
+        co, n, _, _ = albero.ray_cast(o, d)
+        if co is not None:
+            punti.append((co + d * fuori, spessore))
+    return tubo(punti, 6, 'fascia', mat, colore, punta=False)

@@ -26,6 +26,9 @@ export class Esercito {
   y: Float32Array;
   direzione: Float32Array;
   fase: Float32Array;
+  /** Angolo e distanza di partenza: con questi e il tempo, la posizione si calcola senza memoria (vedi aggiornaGuardie). */
+  angolo: Float32Array;
+  distanza0: Float32Array;
   private seed = 1;
 
   constructor(max: number) {
@@ -35,6 +38,8 @@ export class Esercito {
     this.y = new Float32Array(max);
     this.direzione = new Float32Array(max);
     this.fase = new Float32Array(max);
+    this.angolo = new Float32Array(max);
+    this.distanza0 = new Float32Array(max);
   }
 
   /** Generatore pseudo-casuale con seme fisso: la stessa prova dà sempre la stessa scena. */
@@ -50,6 +55,8 @@ export class Esercito {
     for (let i = 0; i < this.count; i++) {
       const a = this.caso() * Math.PI * 2;
       const r = rMin + Math.sqrt(this.caso()) * (rMax - rMin);
+      this.angolo[i] = a;
+      this.distanza0[i] = r;
       this.x[i] = Math.cos(a) * r;
       this.z[i] = Math.sin(a) * r;
       this.fase[i] = this.caso() * Math.PI * 2;
@@ -58,23 +65,30 @@ export class Esercito {
   }
 }
 
-/** Le guardie marciano verso il sound system (al centro) e si fermano sull'anello d'assedio. */
-export function aggiornaGuardie(g: Esercito, dt: number, t: number): void {
-  const v = TUNE.velocitaMarcia * dt;
+/**
+ * Le guardie marciano verso il sound system (al centro) e si fermano sull'anello d'assedio.
+ * La posizione dipende solo da dove sono partite e da quanto tempo marciano (tMarcia): niente memoria del fotogramma prima.
+ * Per questo due browser con lo stesso seme e lo stesso tempo vedono esattamente la stessa scena
+ * ("simulazione condivisa"): in rete basta spedire il tempo, non le posizioni.
+ */
+export function aggiornaGuardie(g: Esercito, tMarcia: number): void {
   const r0 = TUNE.raggioAssedio;
+  const percorso = TUNE.velocitaMarcia * tMarcia;
   for (let i = 0; i < g.count; i++) {
-    const x = g.x[i];
-    const z = g.z[i];
-    const d = Math.hypot(x, z);
-    if (d > r0) {
-      const k = Math.min(v, d - r0) / d;
-      g.x[i] = x - x * k;
-      g.z[i] = z - z * k;
-      // passo di marcia: un piccolo saltello regolare
-      g.y[i] = Math.abs(Math.sin(t * 6 + g.fase[i])) * 0.12;
-    } else {
-      g.y[i] = 0;
-    }
+    const d = Math.max(r0, g.distanza0[i] - percorso);
+    const a = g.angolo[i];
+    g.x[i] = Math.cos(a) * d;
+    g.z[i] = Math.sin(a) * d;
+    // passo di marcia: un piccolo saltello regolare finché camminano
+    g.y[i] = d > r0 ? Math.abs(Math.sin(tMarcia * 6 + g.fase[i])) * 0.12 : 0;
+    g.direzione[i] = Math.atan2(-Math.cos(a), -Math.sin(a)); // guardano il centro
+  }
+}
+
+/** Dopo aver ricevuto le posizioni dalla rete (modo "stato completo"): solo saltello e direzione, calcolati qui. */
+export function rifinisciRicevute(g: Esercito, t: number): void {
+  for (let i = 0; i < g.count; i++) {
+    g.y[i] = Math.abs(Math.sin(t * 6 + g.fase[i])) * 0.12;
     g.direzione[i] = Math.atan2(-g.x[i], -g.z[i]);
   }
 }

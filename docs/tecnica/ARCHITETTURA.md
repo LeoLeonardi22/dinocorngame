@@ -1,12 +1,12 @@
 # Architettura
 
-Proposta del 2026-12-15, **da confermare dopo la prova tecnica** (fase 2). Il confronto completo dei motori è nel
+Motore **confermato da Leo il 2026-12-15** dopo la prova tecnica sull'iPhone. Il confronto completo dei motori è nel
 piano di produzione (Claude Doc).
 
 ## Stack proposto
 - **TypeScript + Vite + Three.js**, con il renderer WebGPU e ripiego automatico su WebGL 2.
 - **Interfaccia in HTML e CSS** sopra la scena 3D, con token e componenti da Figma.
-- **Ripiego**: Godot 4.7, se il browser dell'iPhone non regge gli eserciti.
+- **Godot**: era il ripiego; non serve più (50.001 creature sull'iPhone di Leo, vedi PRESTAZIONI.md).
 
 ## Tre livelli
 1. **Nucleo del gioco** (TypeScript puro): eserciti, conversioni, livelli generativi, creature. Non sa nulla di schermi,

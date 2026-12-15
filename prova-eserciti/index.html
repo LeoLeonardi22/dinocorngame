@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#2a1840" />
     <title>DinoCorn · prova tecnica degli eserciti</title>
-    <script type="module" crossorigin src="./assets/index-CvDPXsH-.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BJGOGGbX.css">
+    <script type="module" crossorigin src="./assets/index-BnTEv87k.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-lkbPUiDx.css">
   </head>
   <body>
     <canvas id="scena" aria-label="Scena 3D: l'esercito delle guardie marcia verso il sound system"></canvas>
@@ -26,6 +26,23 @@
         <button id="auto" type="button" class="primario">Prova automatica</button>
       </div>
       <p id="esito" role="status" aria-live="polite"></p>
+      <button id="invita" type="button" class="largo">Invita amici (prova di rete)</button>
+      <div id="rete" hidden>
+        <h2>Rete <span id="modo"></span></h2>
+        <dl>
+          <div><dt>Giocatori</dt><dd id="giocatori">1 di 6</dd></div>
+          <div><dt>Dati</dt><dd id="dati">…</dd></div>
+          <div><dt>Ritardo</dt><dd id="ritardo">…</dd></div>
+        </dl>
+        <div id="invito" hidden>
+          <input id="link" type="text" readonly aria-label="Link di invito" />
+          <div class="comandi">
+            <button id="condividi" type="button" class="primario">Condividi il link</button>
+            <button id="cambia-modo" type="button">Cambia modo</button>
+          </div>
+        </div>
+      </div>
+      <p id="stato-rete" role="status" aria-live="polite"></p>
     </section>
 
   </body>

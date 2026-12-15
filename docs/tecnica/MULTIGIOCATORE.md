@@ -8,7 +8,24 @@ Si può sempre giocare da soli.
 2. Gli amici aprono il link entro un tempo limite e scelgono la creatura nella sala d'attesa.
 3. Allo scadere del tempo, o quando l'host decide, la sfida parte con chi c'è.
 
-## Proposta tecnica (da validare nella fase 2)
+## Prova di rete (2026-12-15)
+La pagina della prova eserciti ha il bottone **"Invita amici"**: l'host crea un link, fino a 5 ospiti lo aprono e
+vedono la stessa battaglia. Il collegamento è WebRTC diretto fra i browser (libreria PeerJS); il server pubblico
+gratuito di PeerJS serve solo a farli incontrare.
+
+Due modi a confronto (test automatico in due schede, 4.000 guardie, 1 ospite, 10 aggiornamenti al secondo):
+| Modo | Cosa spedisce l'host | Dati in uscita |
+|---|---|---|
+| **Simulazione condivisa** | Solo tempo di marcia e numero di guardie: ogni browser calcola le posizioni da sé | 0,2 kB/s |
+| **Stato completo** | Anche la posizione di ogni guardia, in 4 byte | 157 kB/s |
+Con 40.000 guardie e 5 ospiti lo stato completo sarebbe circa 8 MB/s in uscita dal telefono dell'host: impossibile.
+**Proposta**: simulazione condivisa per gli eserciti (regole deterministiche, uguali in ogni browser), e si spediscono
+solo gli eventi (un colpo, una conversione, chi controlla quale creatura). Da confermare con la prova su più telefoni.
+
+Rischio noto: senza un server TURN alcune reti (certi operatori mobili) non riescono a collegare due telefoni
+direttamente. Prima prova sulla stessa wifi.
+
+## Proposta tecnica di partenza
 - L'host simula la battaglia nel suo browser; gli altri si collegano con WebRTC.
 - Lo stato degli eserciti viaggia a gruppi (squadre, posizioni, conversioni), non creatura per creatura; ogni browser
   anima le creature in locale.

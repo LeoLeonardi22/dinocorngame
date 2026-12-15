@@ -7,9 +7,10 @@
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
-    "test": "node tests/prova-eserciti.test.mjs"
+    "test": "node tests/prova-eserciti.test.mjs && node tests/prova-rete.test.mjs"
   },
   "dependencies": {
+    "peerjs": "^1.5.5",
     "three": "^0.187.0"
   },
   "devDependencies": {

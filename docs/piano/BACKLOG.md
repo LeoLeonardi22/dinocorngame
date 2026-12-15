@@ -38,6 +38,6 @@ Stati: ✅ fatto · ▶ prossimo · ○ in fila · 👤 serve una scelta di Leo 
 | ✅ | Prova di Leo sul telefono del pacchetto 1 | Esito: comandi unificati (correre = sparare), senza mira assistita |
 | ▶ | Prova di Leo del comando unico | |
 | ○ | Suoni e musica che cresce con la festa | Agente `audio` |
-| ○ | HUD e schermate disegnati da Leo in Figma | Agente `ux-ui` |
-| ○ | Sala d'attesa con link e tempo limite, gioco in due | Riusa la rete della prova (`app/src/rete/`) |
+| ○ | HUD e schermate in Figma | Rimandato da Leo: per ora l'interfaccia la fa Claude |
+| ✅ | Nome, sala d'attesa con link e tempo limite, gioco fino a 6 | `app/src/rete/sala.ts`; test in due schede. Da provare tra telefoni veri |
 | ○ | Prova con un amico che non conosce il gioco | Cancello della fase 3 |

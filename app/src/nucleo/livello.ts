@@ -18,7 +18,8 @@ export interface Creatura {
   ricarica: number; // secondi prima del prossimo colpo
   passo: number; // fase dei saltelli
   inMoto: boolean;
-  giocatore: boolean;
+  giocatore: boolean; // guidata da una persona
+  id: string; // chi la guida ('' se la guida il gioco)
 }
 
 export interface Guardia {
@@ -85,26 +86,46 @@ export interface Livello {
   esito: Esito;
   t: number;
   /** eventi del fotogramma, per suoni ed effetti: la grafica li legge e li svuota */
-  eventi: { tipo: 'colpo' | 'conversione' | 'sparo'; x: number; z: number; variante?: number; chi?: Tipo; giocatore?: boolean }[];
+  eventi: { tipo: 'colpo' | 'conversione' | 'sparo'; x: number; z: number; variante?: number; chi?: Tipo; giocatore?: boolean; id?: string }[];
 }
 
 const VARIANTI = 3;
 
-/** Livello 1: 2 dinosauri e 2 unicorni contro 4 guardie. Il giocatore è la creatura scelta. */
-export function nuovoLivello(scelta: Tipo, caso: () => number = Math.random): Livello {
-  const tipi: Tipo[] = ['dino', 'unicorno', 'dino', 'unicorno'];
-  const iGiocatore = tipi.indexOf(scelta);
+export interface Partecipante {
+  id: string;
+  tipo: Tipo;
+}
+
+/**
+ * Livello 1: 2 dinosauri e 2 unicorni contro 4 guardie. Con più giocatori vale la regola *(proposta a Leo)*:
+ * la famiglia ha almeno 4 creature, ogni giocatore oltre il quarto ne aggiunge una, e le guardie sono tante quante
+ * la famiglia. Ogni giocatore guida la creatura che ha scelto; le altre le guida il gioco.
+ */
+export function nuovoLivello(chi: Tipo | Partecipante[], caso: () => number = Math.random): Livello {
+  const giocatori: Partecipante[] = typeof chi === 'string' ? [{ id: 'io', tipo: chi }] : chi;
+  const n = Math.max(4, giocatori.length);
+  const tipi: Tipo[] = Array.from({ length: n }, (_, i) => (i % 2 ? 'unicorno' : 'dino'));
+  const ids: string[] = Array(n).fill('');
+  for (const g of giocatori) {
+    let i = tipi.findIndex((t, k) => t === g.tipo && !ids[k]);
+    if (i < 0) i = ids.findIndex((x) => !x);
+    tipi[i] = g.tipo;
+    ids[i] = g.id;
+  }
   const creature: Creatura[] = tipi.map((tipo, i) => {
     // in fila a est del sound system, girati verso sud: la telecamera dietro di loro resta fuori dalle casse
     const x = 8 + (i % 2) * 2.2;
-    const z = (i < 2 ? 1.5 : -1.5) + (i % 2) * 0.6;
-    return { tipo, x, z, dir: Math.PI, ricarica: 0, passo: i, inMoto: false, giocatore: i === iGiocatore };
+    const z = 3 - Math.floor(i / 2) * 2.6 + (i % 2) * 0.6;
+    return { tipo, x, z, dir: Math.PI, ricarica: 0, passo: i, inMoto: false, giocatore: ids[i] !== '', id: ids[i] };
   });
-  // le guardie arrivano a coppie da due lati opposti: bisogna muoversi
-  const guardie: Guardia[] = [0, 1, 2, 3].map((i) => {
-    const a = (i < 2 ? 0.35 : Math.PI - 0.35) + (i % 2 ? 0.28 : -0.28) + (caso() - 0.5) * 0.2;
-    const x = Math.sin(a) * REGOLE.partenzaGuardie;
-    const z = Math.cos(a) * REGOLE.partenzaGuardie;
+  // le guardie arrivano da due lati opposti, a gruppi: bisogna muoversi
+  const guardie: Guardia[] = Array.from({ length: n }, (_, i) => {
+    const lato = i % 2 ? Math.PI - 0.35 : 0.35;
+    const k = Math.floor(i / 2);
+    const a = lato + (k % 2 ? 0.28 : -0.28) * (1 + Math.floor(k / 2) * 0.6) + (caso() - 0.5) * 0.2;
+    const r = REGOLE.partenzaGuardie + Math.floor(k / 2) * 3;
+    const x = Math.sin(a) * r;
+    const z = Math.cos(a) * r;
     return { x, z, dir: Math.atan2(-x, -z), conversione: 0, stato: 'marcia', variante: i % VARIANTI, passo: caso() * 6, posto: 0, colpitaDa: 9 };
   });
   return { creature, guardie, colpi: [], festa: 1, energia: 0, esito: 'gioco', t: 0, eventi: [] };
@@ -157,7 +178,7 @@ function spara(l: Livello, c: Creatura): void {
     forza: c.giocatore ? REGOLE.conversionePerColpo : REGOLE.forzaAiutanti,
   });
   c.ricarica = c.giocatore ? REGOLE.cadenzaGiocatore : REGOLE.cadenzaAiutanti;
-  l.eventi.push({ tipo: 'sparo', x: c.x, z: c.z, chi: c.tipo, giocatore: c.giocatore });
+  l.eventi.push({ tipo: 'sparo', x: c.x, z: c.z, chi: c.tipo, giocatore: c.giocatore, id: c.id });
 }
 
 function muoviGiocatore(l: Livello, c: Creatura, k: Comandi, dt: number): void {
@@ -215,14 +236,20 @@ function muoviAiutante(l: Livello, c: Creatura, indice: number, dt: number): voi
   if (meta >= 0 && dMin < REGOLE.distanzaMira * 0.6 && c.ricarica <= 0 && l.esito === 'gioco') spara(l, c);
 }
 
-/** Un passo del livello. dt in secondi. */
-export function aggiorna(l: Livello, k: Comandi, dt: number): void {
+const FERMO: Comandi = { mx: 0, my: 0, dirCamera: 0 };
+
+/**
+ * Un passo del livello. dt in secondi.
+ * comandi: quelli di un solo giocatore (da soli) oppure uno per giocatore, per id (in rete).
+ */
+export function aggiorna(l: Livello, comandi: Comandi | Record<string, Comandi>, dt: number): void {
+  const singolo = 'mx' in comandi;
   l.t += dt;
   const R = REGOLE;
 
   l.creature.forEach((c, i) => {
     c.ricarica -= dt;
-    if (c.giocatore) muoviGiocatore(l, c, k, dt);
+    if (c.giocatore) muoviGiocatore(l, c, singolo ? (comandi as Comandi) : ((comandi as Record<string, Comandi>)[c.id] ?? FERMO), dt);
     else muoviAiutante(l, c, i, dt);
     // restano nell'arena e non entrano nel sound system
     const r = Math.hypot(c.x, c.z);
@@ -327,6 +354,7 @@ export function aggiorna(l: Livello, k: Comandi, dt: number): void {
   }
 }
 
-export function giocatore(l: Livello): Creatura {
-  return l.creature.find((c) => c.giocatore)!;
+/** La creatura di un giocatore (per id); senza id, la prima guidata da una persona. */
+export function giocatore(l: Livello, id?: string): Creatura {
+  return (id !== undefined && l.creature.find((c) => c.id === id)) || l.creature.find((c) => c.giocatore)!;
 }

@@ -152,13 +152,22 @@ export class ScenaLivello {
   }
 
   /** Prepara le figure per un livello nuovo (si richiama a ogni partita). */
-  prepara(l: Livello): void {
+  /** id del giocatore su questo schermo: la telecamera segue lui e il suo anello è d'oro */
+  private mio = '';
+
+  prepara(l: Livello, mio?: string, nomi: Record<string, string> = {}): void {
+    this.mio = mio ?? giocatore(l).id;
     for (const f of this.figureCreature) this.scene.remove(f);
     for (const f of this.figureGuardie) this.scene.remove(f.radice);
     this.figureCreature = l.creature.map((c) => {
       const g = new THREE.Group();
       g.add(this.copia(MODELLO_DI[c.tipo]));
-      if (c.giocatore) g.add(anelloGiocatore());
+      if (c.giocatore) {
+        const colore = c.id === this.mio ? COLORI.oro : COLORI.acqua;
+        g.add(anelloGiocatore(colore));
+        // il puntatore con il nome, sopra la testa: così gli amici si riconoscono (richiesta di Leo)
+        if (nomi[c.id]) g.add(etichetta(nomi[c.id], colore, c.tipo === 'dino' ? 2.3 : 2.8));
+      }
       this.scene.add(g);
       return g;
     });
@@ -183,7 +192,7 @@ export class ScenaLivello {
       void gu;
       return { radice, guardia, convertite, barra, riempi };
     });
-    const p = giocatore(l);
+    const p = giocatore(l, this.mio);
     this.dirCamera = p.dir;
   }
 
@@ -265,7 +274,7 @@ export class ScenaLivello {
     this.glitter.rotation.y += dt * (0.05 + l.energia * 0.4);
 
     // telecamera in terza persona da dietro, che segue con calma la direzione della creatura
-    const p = giocatore(l);
+    const p = giocatore(l, this.mio);
     const d = Math.atan2(Math.sin(p.dir - this.dirCamera), Math.cos(p.dir - this.dirCamera));
     if (segui) this.dirCamera += d * Math.min(1, dt * 1.5);
     const verticale = this.camera.aspect < 1;
@@ -348,11 +357,51 @@ export class ScenaLivello {
   }
 }
 
-/** Un anello d'oro a terra sotto la creatura del giocatore: "questo sei tu". */
-function anelloGiocatore(): THREE.Mesh {
+/** Etichetta con il nome e una punta verso il basso, sempre girata verso la telecamera e visibile sopra tutto. */
+function etichetta(nome: string, colore: number, altezza: number): THREE.Sprite {
+  const W = 512;
+  const H = 160;
+  const tela = document.createElement('canvas');
+  tela.width = W;
+  tela.height = H;
+  const c = tela.getContext('2d')!;
+  c.font = '700 64px system-ui, -apple-system, sans-serif';
+  const w = Math.min(W - 16, c.measureText(nome).width + 64);
+  const x0 = (W - w) / 2;
+  const tinta = `#${colore.toString(16).padStart(6, '0')}`;
+  c.fillStyle = 'rgba(42, 24, 64, 0.88)';
+  c.strokeStyle = tinta;
+  c.lineWidth = 6;
+  c.beginPath();
+  c.roundRect(x0, 6, w, 100, 50);
+  c.fill();
+  c.stroke();
+  // la punta che indica la creatura
+  c.fillStyle = tinta;
+  c.beginPath();
+  c.moveTo(W / 2 - 22, 108);
+  c.lineTo(W / 2 + 22, 108);
+  c.lineTo(W / 2, 150);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#f2dae2';
+  c.textAlign = 'center';
+  c.textBaseline = 'middle';
+  c.fillText(nome, W / 2, 58, w - 40);
+  const tex = new THREE.CanvasTexture(tela);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, fog: false, transparent: true }));
+  sprite.scale.set(2.4, 0.75, 1);
+  sprite.position.y = altezza;
+  sprite.renderOrder = 10;
+  return sprite;
+}
+
+/** Un anello a terra: d'oro sotto la tua creatura ("questo sei tu"), azzurro sotto quelle degli amici. */
+function anelloGiocatore(colore: number): THREE.Mesh {
   const m = new THREE.Mesh(
     new THREE.RingGeometry(0.75, 0.95, 40),
-    new THREE.MeshBasicMaterial({ color: COLORI.oro, transparent: true, opacity: 0.85 }),
+    new THREE.MeshBasicMaterial({ color: colore, transparent: true, opacity: 0.85 }),
   );
   m.rotation.x = -Math.PI / 2;
   m.position.y = 0.04;

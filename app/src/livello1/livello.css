@@ -98,10 +98,11 @@ kbd { font: inherit; color: var(--c-perla); padding: 1px 6px; border: 1px solid 
 .schermo {
   position: fixed;
   inset: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center; /* se non ci sta, si scorre senza tagliare il titolo */
   gap: var(--space-2);
   padding: var(--space-4);
   text-align: center;
@@ -129,6 +130,43 @@ kbd { font: inherit; color: var(--c-perla); padding: 1px 6px; border: 1px solid 
 .carta.primaria { background: var(--c-magenta); border-color: var(--c-magenta); }
 .carta:disabled { opacity: 0.4; }
 .carta:focus-visible { outline: 3px solid var(--c-acqua); outline-offset: 2px; }
+
+/* ---------- nome e sala ---------- */
+.nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.form-nome { display: flex; gap: var(--space-2); margin-top: var(--space-2); flex-wrap: wrap; justify-content: center; }
+.form-nome input, .invito input {
+  min-height: var(--tocco);
+  padding: 0 var(--space-3);
+  border-radius: var(--raggio);
+  border: 2px solid var(--c-cristallo);
+  background: var(--c-notte);
+  color: var(--c-perla);
+  font: inherit;
+  font-size: 18px; /* 16 o più: Safari non ingrandisce la pagina quando si tocca il campo */
+  user-select: text;
+  -webkit-user-select: text;
+}
+.form-nome input { width: min(240px, 70vw); }
+.form-nome input:focus-visible, .invito input:focus-visible { outline: 3px solid var(--c-acqua); outline-offset: 1px; }
+.carta.largo { width: min(332px, 100%); margin-top: var(--space-2); }
+.carta.largo span { max-width: none; }
+.carta.primaria span { color: var(--c-perla); }
+.carta[aria-pressed="true"] { background: var(--c-magenta); border-color: var(--c-perla); box-shadow: 0 0 0 3px var(--c-oro); }
+.conto { font-size: 28px !important; font-weight: 700; color: var(--c-oro) !important; font-variant-numeric: tabular-nums; }
+.invito { display: grid; gap: var(--space-2); width: min(332px, 100%); }
+.invito input { font-size: 13px; color: var(--c-lavanda); }
+.posti { list-style: none; margin: 0; padding: 0; width: min(332px, 100%); display: grid; gap: var(--space-1); }
+.posti li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--raggio);
+  background: color-mix(in srgb, var(--c-cristallo) 35%, var(--c-notte));
+  font-size: 14px;
+  text-align: left;
+}
+.posti li span { color: var(--c-lavanda); white-space: nowrap; }
 
 @media (max-width: 600px) {
   .schermo h1 { font-size: 22px; }

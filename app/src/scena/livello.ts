@@ -21,7 +21,7 @@ interface FiguraGuardia {
 }
 
 /** Scintille di un'esplosione: posizione, velocità e vita, in una sola istanza. */
-class Scoppi {
+export class Scoppi {
   readonly mesh: THREE.InstancedMesh;
   private p = new Float32Array(0);
   private v = new Float32Array(0);
@@ -84,7 +84,7 @@ export class ScenaLivello {
   private figureGuardie: FiguraGuardia[] = [];
   private bolle: THREE.InstancedMesh;
   private stelle: THREE.InstancedMesh;
-  private scoppi = new Scoppi(400);
+  readonly scoppi = new Scoppi(400);
   private soundSystem = new THREE.Group();
   private casse: THREE.Object3D[] = [];
   private neon: THREE.MeshStandardMaterial[] = [];
@@ -268,14 +268,7 @@ export class ScenaLivello {
       if (e.tipo === 'colpo') this.scoppi.lancia(e.x, 1.4, e.z, 6, 2.5);
       if (e.tipo === 'conversione') this.scoppi.lancia(e.x, 1.2, e.z, 90, 5);
     }
-    this.scoppi.aggiorna(dt);
-
-    this.animaSoundSystem(l, dt);
-    this.cuore.position.y = 4.2 + l.festa * 1.8;
-    this.cuore.rotation.y += dt * (0.5 + l.energia * 4);
-    this.cuore.scale.setScalar(0.6 + l.festa * 0.4 + l.energia * 0.3);
-    this.glitter.count = Math.round(60 + l.energia * 440);
-    this.glitter.rotation.y += dt * (0.05 + l.energia * 0.4);
+    this.ambiente(l.t, l.energia, l.festa, dt);
 
     // telecamera in terza persona da dietro, che segue con calma la direzione della creatura
     const p = giocatore(l, this.mio);
@@ -419,11 +412,23 @@ export class ScenaLivello {
     }
   }
 
-  private animaSoundSystem(l: Livello, dt: number): void {
-    const t = l.t;
+  /**
+   * Tutto quello che si muove da solo nella festa: scintille, sound system, cuore, glitter.
+   * Pubblico perché lo usa anche la prova di volo, che ha lo stesso deserto e lo stesso sound system.
+   */
+  ambiente(t: number, energia: number, festa: number, dt: number): void {
+    this.scoppi.aggiorna(dt);
+    this.animaSoundSystem(t, energia);
+    this.cuore.position.y = 4.2 + festa * 1.8;
+    this.cuore.rotation.y += dt * (0.5 + energia * 4);
+    this.cuore.scale.setScalar(0.6 + festa * 0.4 + energia * 0.3);
+    this.glitter.count = Math.round(60 + energia * 440);
+    this.glitter.rotation.y += dt * (0.05 + energia * 0.4);
+  }
+
+  private animaSoundSystem(t: number, e: number): void {
     const battito = (t * 140) / 60; // psytrance: 140 battiti al minuto
     const colpo = Math.exp(-(battito % 1) * 5); // 1 sul battito, poi cala
-    const e = l.energia;
     const accesa = 0.35 + e * 0.65; // anche all'inizio la festa c'è, poi cresce
     // neon a tempo, con il colore che gira nell'arcobaleno
     this.tinta.setHSL((t * 0.08) % 1, 0.8, 0.6);
@@ -460,7 +465,6 @@ export class ScenaLivello {
       b.position.y = Math.abs(Math.sin((battito + f) * Math.PI)) * 0.22 * accesa;
       b.rotation.z = Math.sin((battito + f) * Math.PI * 0.5) * 0.12;
     }
-    void dt;
   }
 
   backend(): string {

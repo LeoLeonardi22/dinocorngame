@@ -187,7 +187,7 @@ async function avvia(): Promise<void> {
   };
   sc.renderer.setAnimationLoop(giro);
   // Aggancio per i test automatici: leggono le posizioni per confrontare host e ospite.
-  (window as unknown as { __prova: unknown }).__prova = { guardie, partita: () => partita, tMarcia: () => tMarcia };
+  (window as unknown as { __prova: unknown }).__prova = { guardie, partita: () => partita, tMarcia: () => tMarcia, eroe: () => sc.modelloEroe };
   document.body.dataset.pronta = 'si';
 }
 

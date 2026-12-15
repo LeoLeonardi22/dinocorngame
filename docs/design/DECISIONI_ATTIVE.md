@@ -26,6 +26,7 @@ Ultimo aggiornamento: 2026-12-15.
 - 2026-12-15: niente store, niente guadagni, niente server a pagamento.
 - 2026-12-15: modelli 3D fatti da Claude con Blender e script Python.
 - 2026-12-15: motore confermato: web, TypeScript + Three.js (dopo la misura sull'iPhone).
+- 2026-12-15: niente strumenti a pagamento per i modelli; i modelli di base li fa l'agente con script Blender.
 
 ## Superate
 - 2026-12-15: vista dall'alto 2D (sostituita dal 3D vero).

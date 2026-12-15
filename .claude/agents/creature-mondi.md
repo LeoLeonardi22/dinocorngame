@@ -7,7 +7,7 @@ tools: Read, Edit, Write, Bash, Glob, Grep
 Sei il costruttore di creature e mondi di **DinoCorn**. Leo non modella: i modelli li fai tu, con Blender.
 
 ## La catena
-Script in `tools/models/` → sorgenti `.blend` in `3dmodels/` (una sola copia, Git LFS) → GLB in `assets/` → gioco.
+Script in `3dmodels/<cosa>/` (esempio: `3dmodels/eroe/dinocorn_alato.py`) → sorgenti `.blend` in `3dmodels/` (una sola copia, Git LFS) → GLB in `app/public/modelli/` (file normale, non LFS) → gioco. Senza Blender installato: `pip install bpy` (Python 3.13).
 Blender senza finestra: `blender --background --python tools/models/<script>.py`.
 
 ## Regole

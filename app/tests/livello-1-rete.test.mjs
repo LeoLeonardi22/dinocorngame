@@ -45,7 +45,7 @@ await host.click('#amici');
 await host.waitForSelector('#sala:not([hidden])');
 const link = await host.inputValue('#link');
 verifica(link.includes('unisciti=prova-test'), `host: c'è il link di invito (${link.replace(base, '/')})`);
-verifica(/Si parte tra \d+ s/.test(await host.textContent('#conto')), `host: c'è il conto alla rovescia ("${await host.textContent('#conto')}")`);
+verifica(/Si parte tra 3:[0-3]\d/.test(await host.textContent('#conto')), `host: c'è il conto alla rovescia ("${await host.textContent('#conto')}")`);
 await host.click('#sala .carta[data-tipo="dino"]');
 
 // Marta apre il link
@@ -67,7 +67,7 @@ await host.click('#si-parte');
 await amica.waitForFunction(() => window.__livello.stato()?.esito === 'gioco', null, { timeout: 15000 });
 const sH = await host.evaluate(() => window.__livello.stato());
 const sA = await amica.evaluate(() => window.__livello.stato());
-verifica(sH.persone === 2 && sH.creature === 4, `host: 2 persone e 4 creature in tutto (${sH.persone}, ${sH.creature})`);
+verifica(sH.persone === 2 && sH.creature === 16 && sH.guardie === 32, `in due la battaglia è grande: 2 persone, 16 creature, 32 guardie (${sH.persone}, ${sH.creature}, ${sH.guardie})`);
 verifica(sA.giocatore === 'unicorno' && sH.giocatore === 'dino', `ognuno guida la sua creatura (host ${sH.giocatore}, amica ${sA.giocatore})`);
 
 // Marta tiene premuto "su" per un secondo: l'host deve vedere la sua creatura muoversi

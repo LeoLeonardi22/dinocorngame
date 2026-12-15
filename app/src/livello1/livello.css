@@ -67,6 +67,18 @@ canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
 }
 kbd { font: inherit; color: var(--c-perla); padding: 1px 6px; border: 1px solid var(--c-cristallo); border-radius: 6px; }
 
+/* numero di versione, piccolo in un angolo: dice se il telefono ha l'ultima build */
+.versione {
+  position: fixed;
+  right: max(var(--space-2), env(safe-area-inset-right));
+  bottom: max(var(--space-1), env(safe-area-inset-bottom));
+  margin: 0;
+  font-size: 10px;
+  color: var(--c-lavanda);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
 /* ---------- comandi a tocco ---------- */
 .tocco { position: fixed; inset: 0; pointer-events: none; }
 .zona-levetta { position: absolute; left: 0; right: 0; bottom: 0; top: 20%; pointer-events: auto; touch-action: none; } /* tutto lo schermo sotto l'HUD */
@@ -172,3 +184,23 @@ kbd { font: inherit; color: var(--c-perla); padding: 1px 6px; border: 1px solid 
   .schermo h1 { font-size: 22px; }
   .carta { min-width: 140px; }
 }
+
+/* ---------- copertina: la prima pagina all'apertura del link (immagini di Leo) ---------- */
+/* Il logo è già nell'immagine: il titolo resta per i lettori di schermo, il testo va in basso su un velo scuro. */
+.schermo.copertina {
+  justify-content: flex-end;
+  padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  background:
+    linear-gradient(to top, color-mix(in srgb, var(--c-notte) 92%, transparent) 0%, color-mix(in srgb, var(--c-notte) 78%, transparent) 30%, transparent 44%),
+    url('/copertina/verticale.jpg') center / cover no-repeat,
+    var(--c-notte);
+}
+@media (orientation: landscape) {
+  .schermo.copertina {
+    background:
+      linear-gradient(to top, color-mix(in srgb, var(--c-notte) 92%, transparent) 0%, color-mix(in srgb, var(--c-notte) 55%, transparent) 25%, transparent 40%),
+      url('/copertina/orizzontale.jpg') center / cover no-repeat,
+      var(--c-notte);
+  }
+}
+.copertina p { text-shadow: 0 1px 4px var(--c-notte); }

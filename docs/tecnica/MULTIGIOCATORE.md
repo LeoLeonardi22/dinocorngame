@@ -33,14 +33,20 @@ direttamente. Prima prova sulla stessa wifi.
 Fatto in `app/src/rete/sala.ts`, pagina `livello-1/`. Test: `app/tests/livello-1-rete.test.mjs` (due schede).
 - **All'inizio si sceglie il nome**; sopra la creatura di ogni giocatore c'è un puntatore con il nome (oro per te,
   azzurro per gli amici). Richiesta di Leo.
-- **Sala d'attesa**: "Gioca con gli amici" apre la partita e dà un link da condividere. 60 secondi per entrare e
-  scegliere la creatura; chi ha aperto può far partire prima con "Si parte". Chi non sceglie riceve una creatura a turno.
+- **Sala d'attesa**: "Gioca con gli amici" apre la partita e dà un link da condividere. 3 minuti e mezzo per entrare
+  e scegliere la creatura (Leo: 60 s erano troppo pochi); chi ha aperto può far partire prima con "Si parte". Chi non sceglie riceve una creatura a turno.
 - **Chi arriva a partita iniziata** aspetta la prossima ("Di nuovo insieme").
-- **Più di 4 giocatori**: la famiglia ha almeno 4 creature, ogni giocatore oltre il quarto ne aggiunge una, e le
-  guardie sono tante quante la famiglia.
+- **In compagnia la battaglia è grande** (Leo: "tipo 30-40 guardie", a prescindere da quanti giocano): 32 guardie
+  con 2 giocatori, 2 in più per ogni giocatore in più (40 in 6); la famiglia è metà delle guardie. Le guardie arrivano
+  a squadre da 4, ogni squadra da un lato diverso e 8 m più lontana, così la battaglia dura e cambia fronte. La festa
+  si perde in base alla quota di guardie al sound system, non al loro numero. Simulazioni con giocatori automatici:
+  vittoria in 40-50 s giocando bene; con i giocatori fermi la famiglia da sola perde. Regole in `eserciti()` e REGOLE.
+- **Anteprima del link**: la pagina ha i tag Open Graph con la copertina di Leo (`copertina/condivisione.jpg`), così
+  il link mandato in chat si presenta con l'immagine.
 - **Se chi ha aperto esce**, la partita finisce per tutti (battito: un ping al secondo, 5 secondi di silenzio).
 - **Come viaggiano i dati**: qui gli eserciti sono piccoli, quindi l'host fa girare il gioco e spedisce lo stato intero
-  15 volte al secondo (circa 10 kB/s per amico); gli amici mandano solo i comandi (20 al secondo) e vedono le figure
+  15 volte al secondo in forma compatta (file di numeri, senza i nomi dei campi): circa 12 kB/s per amico anche con
+  32 guardie e 16 creature; gli amici mandano solo i comandi (20 al secondo) e vedono le figure
   scivolare fra un aggiornamento e l'altro. Per gli eserciti grandi (fase 4) resta la simulazione condivisa.
 
 ## Proposta tecnica di partenza

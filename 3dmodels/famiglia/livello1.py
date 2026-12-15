@@ -204,6 +204,7 @@ def hippie():
     salva('convertita-hippie', pezzi)
 
 
-for fn in (dino_piccolo, pony_unicorno, guardia, drag, harness, hippie):
-    fn()
-print('[livello1] ' + ' · '.join(rapporto))
+if __name__ == '__main__':
+    for fn in (dino_piccolo, pony_unicorno, guardia, drag, harness, hippie):
+        fn()
+    print('[livello1] ' + ' · '.join(rapporto))

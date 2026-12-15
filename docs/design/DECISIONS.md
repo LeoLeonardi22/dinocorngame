@@ -30,3 +30,7 @@ cancellano. Il riassunto da leggere è `DECISIONI_ATTIVE.md`.
 | 2026-12-15 | Sala d'attesa: 60 s per entrare, "Si parte" per partire prima; chi arriva tardi aspetta la prossima; oltre 4 giocatori ognuno aggiunge una creatura e una guardia | Opzioni 1a, 2a, 3a | Leo |
 | 2026-12-15 | Il nome si sceglie all'inizio; un puntatore con il nome sopra la creatura di ogni giocatore | Gli amici si riconoscono | Leo |
 | 2026-12-15 | Guida da dietro: la telecamera segue sempre la creatura alle spalle; la levetta parla alla creatura (su avanti, destra gira a destra, giù indietro); sostituisce la telecamera ferma | "No sense la camera fissa" | Leo |
+| 2026-12-15 | Sala d'attesa di 3 minuti e mezzo (sostituisce 60 s) | "In un minuto è troppo poco" | Leo |
+| 2026-12-15 | In multigiocatore battaglia grande a prescindere dai giocatori: 32 guardie con 2 giocatori, +2 per giocatore (40 in 6), famiglia metà delle guardie, guardie a squadre da lati diversi; sostituisce "+1 creatura e +1 guardia oltre 4" | Più dinamismo e partite più lunghe ("tipo 30-40 guardie") | Leo (numeri dentro il suo intervallo proposti da Claude) |
+| 2026-12-15 | Sound system vero al posto dei blocchi fucsia: casse a pila in cerchio che sparano verso fuori, palco con consolle e DJ, luci, laser e gente che balla | "Deve sembrare un sound system vero" | Leo |
+| 2026-12-15 | Copertina di Leo come sfondo della prima pagina e come anteprima del link in chat | Immagini fornite da Leo | Leo |

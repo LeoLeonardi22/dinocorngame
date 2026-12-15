@@ -5,8 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="theme-color" content="#2a1840" />
     <title>DinoCorn · Livello 1</title>
-    <script type="module" crossorigin src="./assets/index-DzkmrtRz.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BF_1KJcT.css">
+    <meta name="description" content="Difendi la festa con gli amici: dinosauri e unicorni contro le guardie, a colpi di magia. Si gioca nel browser, fino a 6." />
+    <!-- anteprima del link nelle chat (WhatsApp, Telegram, iMessage...): immagine di Leo -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DinoCorn" />
+    <meta property="og:title" content="DinoCorn · Difendi la festa" />
+    <meta property="og:description" content="Dinosauri e unicorni contro le guardie, a colpi di magia. Entra con il link e scegli la tua creatura." />
+    <meta property="og:image" content="https://leoleonardi22.github.io/dinocorngame/livello-1/copertina/condivisione.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="DinoCorn: un dinocorno alato, dinosauri e pony unicorni tra cristalli e isole volanti" />
+    <meta property="og:url" content="https://leoleonardi22.github.io/dinocorngame/livello-1/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" as="image" href="copertina/verticale.jpg" media="(orientation: portrait)" />
+    <link rel="preload" as="image" href="copertina/orizzontale.jpg" media="(orientation: landscape)" />
+    <script type="module" crossorigin src="./assets/index-DIJjAdPa.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C3BvjjrB.css">
   </head>
   <body>
     <canvas id="scena" aria-label="Il deserto della festa: la tua creatura, il sound system e le guardie che arrivano"></canvas>
@@ -30,8 +44,8 @@
     </div>
 
     <!-- Il nome, all'inizio: comparirà sopra la tua creatura, così gli amici ti riconoscono (richiesta di Leo) -->
-    <section id="nome" class="schermo" aria-labelledby="titolo-nome">
-      <h1 id="titolo-nome">DinoCorn · Livello 1</h1>
+    <section id="nome" class="schermo copertina" aria-labelledby="titolo-nome">
+      <h1 id="titolo-nome" class="nascosto">DinoCorn · Livello 1</h1>
       <p id="benvenuto">Le guardie stanno arrivando per smontare il sound system. Come ti chiami?</p>
       <form id="form-nome" class="form-nome">
         <label for="campo-nome" class="nascosto">Il tuo nome</label>
@@ -86,6 +100,8 @@
         <button type="button" id="da-solo" class="carta primaria" hidden><strong>Gioca da solo</strong></button>
       </div>
     </section>
+
+    <p id="versione" class="versione" aria-hidden="true"></p>
 
   </body>
 </html>

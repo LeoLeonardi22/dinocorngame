@@ -154,8 +154,26 @@ function avvicina(vista: Livello | null, arrivato: Livello, nuovo: boolean, dt: 
   return vista;
 }
 
+// ---------------------------------------------------------------- versione
+/** Se sul sito c'è una build più nuova di quella in memoria al telefono, ricarica (la pagina resta in cache 10 minuti). */
+async function controllaVersione(): Promise<void> {
+  $('versione').textContent = `v ${__VERSIONE__}`;
+  try {
+    const r = await fetch(`versione.json?t=${Date.now()}`, { cache: 'no-store' });
+    const { versione } = (await r.json()) as { versione: string };
+    if (versione !== __VERSIONE__ && parametri.get('v') !== versione) {
+      const u = new URL(location.href);
+      u.searchParams.set('v', versione); // indirizzo nuovo = niente cache
+      location.replace(u.toString());
+    }
+  } catch {
+    /* in locale o senza rete: si gioca con quello che c'è */
+  }
+}
+
 // ---------------------------------------------------------------- avvio
 async function avvia(): Promise<void> {
+  void controllaVersione();
   const sc = new ScenaLivello(canvas);
   await sc.renderer.init();
   addEventListener('resize', () => sc.ridimensiona());
@@ -356,7 +374,7 @@ async function avvia(): Promise<void> {
     // sala: conto alla rovescia, e l'host fa partire quando scade
     if (sala && sala.fase === 'sala') {
       const s = sala.secondiRimasti;
-      $('conto').textContent = s > 0 ? `Si parte tra ${s} s` : 'Si parte!';
+      $('conto').textContent = s > 0 ? `Si parte tra ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'Si parte!';
       if (sala.host && s === 0) preparaPartitaInRete(sala.parti());
     }
 
@@ -420,6 +438,7 @@ async function avvia(): Promise<void> {
           convertite: l.guardie.filter((g) => g.stato === 'convertita').length,
           giocatore: giocatore(l, mio).tipo,
           creature: l.creature.length,
+          guardie: l.guardie.length,
           persone: l.creature.filter((c) => c.giocatore).length,
           t: l.t,
         }

@@ -204,3 +204,20 @@ kbd { font: inherit; color: var(--c-perla); padding: 1px 6px; border: 1px solid 
   }
 }
 .copertina p { text-shadow: 0 1px 4px var(--c-notte); }
+
+/* ---------- sala: come si gioca, per chi arriva dal link ---------- */
+.come-si-gioca {
+  margin: 0;
+  padding: var(--space-3) var(--space-3) var(--space-3) calc(var(--space-3) + 18px);
+  width: min(332px, 100%);
+  text-align: left;
+  display: grid;
+  gap: var(--space-2);
+  border-radius: var(--raggio);
+  background: color-mix(in srgb, var(--c-notte) 80%, transparent);
+  border: 1px solid var(--c-cristallo);
+  color: var(--c-perla);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.come-si-gioca strong { color: var(--c-oro); }

@@ -52,6 +52,8 @@ await host.tap('#sala .carta[data-tipo="dino"]'); // tocchi veri, come sul telef
 const amica = await entra('unisciti=prova-test&rete=locale', 'Marta');
 await amica.waitForSelector('#sala:not([hidden])');
 await amica.waitForFunction(() => window.__livello.sala()?.posti.length === 2, null, { timeout: 15000 });
+verifica(await amica.locator('#come-si-gioca').isVisible() && /sound system/.test(await amica.textContent('#come-si-gioca')), 'amica: in sala c\'è la spiegazione di cosa succederà');
+verifica(await host.locator('#come-si-gioca').isHidden(), 'host: la spiegazione non serve a chi apre');
 await amica.tap('#sala .carta[data-tipo="unicorno"]');
 await host.waitForFunction(() => window.__livello.sala()?.posti.some((p) => p.nome === 'Marta' && p.tipo === 'unicorno'), null, { timeout: 10000 });
 const righe = await host.locator('#posti li').allTextContents();
@@ -100,8 +102,8 @@ verifica(/uscito/.test(await amica.textContent('#titolo-fine')), `amica: le vien
 await amica.waitForTimeout(1500);
 verifica(await amica.locator('#fine').isVisible(), 'amica: la schermata resta (non sparisce dopo un attimo)');
 await amica.tap('#da-solo');
-await amica.waitForSelector('#scelta:not([hidden])', { timeout: 30000 }).catch(() => {});
-verifica(await amica.locator('#scelta').isVisible() && (await amica.locator('#amici').isVisible()), 'amica: "Gioca da solo" porta alla scelta della creatura, con "Gioca con gli amici" per aprire una partita sua');
+await amica.waitForSelector('#invito:not([hidden])', { timeout: 30000 }).catch(() => {});
+verifica(await amica.locator('#invito').isVisible() && /unisciti=/.test(await amica.inputValue('#link')), 'amica: "Apri una partita tua" apre una stanza sua con il link da mandare');
 
 // un amico che non riesce a collegarsi (rete che blocca, o partita sparita): il tocco risponde subito e dopo un po'
 // gli si dice cosa succede, con un'uscita

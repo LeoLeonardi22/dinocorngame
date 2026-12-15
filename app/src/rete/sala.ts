@@ -29,6 +29,7 @@ type Messaggio =
   | { m: 'via'; posti: Posto[] }
   | { m: 'stato'; l: Compatto }
   | { m: 'attendi' }
+  | { m: 'ancora' }
   | { m: 'ping'; t: number }
   | { m: 'pong'; t: number };
 
@@ -187,6 +188,12 @@ export class Sala {
     }
   }
 
+  /** Ospite: "di nuovo insieme". Chiede all'host di riaprire la sala nella stessa stanza, con gli stessi amici. */
+  ancora(): void {
+    if (this.host) this.riapri();
+    else this.versoHost?.invia(impacchetta({ m: 'ancora' }));
+  }
+
   /** Host: riapre la sala con un nuovo tempo per entrare (anche dopo una partita); chi aspettava entra ora. */
   riapri(): void {
     if (!this.host) return;
@@ -297,6 +304,9 @@ export class Sala {
       case 'attendi':
         this.collegato = true;
         this.onAttendi();
+        break;
+      case 'ancora':
+        if (this.host && this.fase === 'gioco') this.riapri();
         break;
       case 'ping':
         this.amici.get(da)?.invia(impacchetta({ m: 'pong', t: x.t }));

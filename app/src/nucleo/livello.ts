@@ -164,8 +164,9 @@ function muoviGiocatore(l: Livello, c: Creatura, k: Comandi, dt: number): void {
   const forza = Math.min(1, Math.hypot(k.mx, k.my));
   c.inMoto = forza > 0.12;
   if (c.inMoto) {
-    // la levetta è relativa alla telecamera: "su" vuol dire "verso dove guarda la telecamera"
-    const voluta = k.dirCamera + Math.atan2(k.mx, k.my);
+    // la levetta è relativa alla telecamera: "su" = dove guarda la telecamera, "destra" = la destra dello schermo.
+    // Con direzione d la destra dello schermo è (-cos d, sin d), cioè d - 90°: per questo l'angolo si sottrae.
+    const voluta = k.dirCamera - Math.atan2(k.mx, k.my);
     giraVerso(c, voluta, dt);
     c.x += Math.sin(voluta) * REGOLE.velCreatura * forza * dt;
     c.z += Math.cos(voluta) * REGOLE.velCreatura * forza * dt;

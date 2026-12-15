@@ -19,8 +19,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="preload" as="image" href="copertina/verticale.jpg" media="(orientation: portrait)" />
     <link rel="preload" as="image" href="copertina/orizzontale.jpg" media="(orientation: landscape)" />
-    <script type="module" crossorigin src="./assets/index-BL5KodDY.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-C3BvjjrB.css">
+    <script type="module" crossorigin src="./assets/index-B_FNkrVl.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CF36vmkP.css">
   </head>
   <body>
     <canvas id="scena" aria-label="Il deserto della festa: la tua creatura, il sound system e le guardie che arrivano"></canvas>
@@ -81,6 +81,12 @@
         <input id="link" type="text" readonly aria-label="Link di invito" />
         <button type="button" id="condividi" class="carta primaria"><strong>Condividi il link</strong></button>
       </div>
+      <!-- per chi arriva dal link e non conosce il gioco: cosa succederà, in tre righe (Leo) -->
+      <ol id="come-si-gioca" class="come-si-gioca" hidden>
+        <li><strong>Difendi il sound system</strong> con i tuoi amici: le guardie arrivano per smontarlo.</li>
+        <li id="come-guidare"><strong>Tieni il dito sullo schermo e trascinalo</strong>: la tua creatura corre dove punti e intanto spara magia.</li>
+        <li><strong>Ogni guardia colpita si converte</strong> e balla con voi. Convertitele tutte e la festa è salva.</li>
+      </ol>
       <h2 id="giocatori-sala">1 di 6 giocatori</h2>
       <ul id="posti" class="posti"></ul>
       <div class="carte">
@@ -102,7 +108,7 @@
       <div class="carte">
         <button type="button" id="rigioca" class="carta primaria"><strong>Rigioca</strong></button>
         <button type="button" id="cambia" class="carta"><strong>Cambia creatura</strong></button>
-        <button type="button" id="da-solo" class="carta primaria" hidden><strong>Gioca da solo</strong></button>
+        <button type="button" id="da-solo" class="carta primaria" hidden><strong>Apri una partita tua</strong><span>E manda il link ai tuoi amici</span></button>
       </div>
     </section>
 

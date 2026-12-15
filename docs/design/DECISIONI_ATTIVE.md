@@ -18,6 +18,7 @@ Ultimo aggiornamento: 2026-12-15.
 ## Gioco
 - 2026-12-15: 3D vero, prima persona o terza da dietro.
 - 2026-12-15: cooperativo da 1 a 6 giocatori; sala d'attesa con link e tempo limite; anche da soli.
+- 2026-12-15: invitato in sala: tre righe su come si gioca e solo la scelta della creatura; a fine partita "Di nuovo insieme" o "Apri una partita tua" (link nuovo).
 - 2026-12-15: sala d'attesa 3 minuti e mezzo con "Si parte"; chi arriva tardi aspetta.
 - 2026-12-15: in multigiocatore battaglia grande a prescindere dai giocatori: 32 guardie in due, +2 a giocatore (40 in sei), famiglia metà delle guardie.
 - 2026-12-15: sound system vero: pile di casse a cerchio che sparano fuori, palco con consolle e DJ, luci, laser, gente che balla.

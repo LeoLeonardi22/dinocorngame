@@ -1,0 +1,18 @@
+# Decisioni — registro completo
+
+Una riga per decisione: data, decisione, perché, chi. Si aggiunge in fondo; le righe superate si segnano, non si
+cancellano. Il riassunto da leggere è `DECISIONI_ATTIVE.md`.
+
+| Data | Decisione | Perché | Chi |
+|---|---|---|---|
+| 2026-12-15 | I DinoCorn sono una famiglia allargata dal futuro, queer e pacifista; convertono le guardie, non uccidono mai | Visione del gioco | Leo |
+| 2026-12-15 | La famiglia ha tre rami: dinosauri e rettili preistorici, unicorni e derivati, DinoCorn ibridi | Correzione al primo concept | Leo |
+| 2026-12-15 | Niente personaggi numerati: tipologie di creature; due eserciti che crescono a ogni livello | Battaglie enormi e generative | Leo |
+| 2026-12-15 | Visuale 3D vera, prima persona o terza da dietro; scartata la vista dall'alto 2D | Stile sparatutto in terza persona | Leo |
+| 2026-12-15 | Pianificare prima di produrre: sei fasi con cancelli (`../piano/ROADMAP.md`) | Ottimizzare il lavoro, lezione di Orbita | Leo |
+| 2026-12-15 | Prima piattaforma: un link nel browser (GitHub Pages) da mandare agli amici | Si condivide subito e si prova anche sul telefono | Leo |
+| 2026-12-15 | Leo non scrive codice: dirige, progetta in Figma, prova e decide; il codice lo scrivono Claude e gli agenti | Ruoli | Leo |
+| 2026-12-15 | Stack proposto: TypeScript + Three.js, web-first; Godot come ripiego. Da confermare dopo la prova tecnica | Web come prima piattaforma; prototipo già in Three.js; interfaccia in HTML/CSS da Figma | Claude, proposta |
+| 2026-12-15 | Multigiocatore cooperativo, da 1 a 6 giocatori; sala d'attesa con link e tempo limite; anche da soli | Giocare con gli amici | Leo |
+| 2026-12-15 | Niente store e niente guadagni; nessun server a pagamento | Progetto libero | Leo |
+| 2026-12-15 | I modelli 3D li fa Claude con Blender, tramite script Python ripetibili come in Orbita | Leo non modella | Leo |

@@ -200,6 +200,9 @@ async function avvia(): Promise<void> {
   let mio = 'io';
   let nomi: Record<string, string> = {};
   let toccoPronto = false;
+  let sceltaSala: Tipo | null = null; // la creatura toccata in sala, anche prima che il collegamento sia pronto
+  let salaApertaA = 0;
+  let collegamentoFallito = false;
   let esitoVisto = 'gioco';
 
   const entraInGioco = () => {
@@ -237,7 +240,8 @@ async function avvia(): Promise<void> {
       }),
     );
     const mioPosto = s.posti.find((p) => p.id === s.io);
-    carteSala.forEach((b) => b.setAttribute('aria-pressed', String(mioPosto?.tipo === b.dataset.tipo)));
+    const mia = sceltaSala ?? mioPosto?.tipo;
+    carteSala.forEach((b) => b.setAttribute('aria-pressed', String(mia === b.dataset.tipo)));
     $('giocatori-sala').textContent = `${s.posti.length} di 6 giocatori`;
   };
 
@@ -256,8 +260,21 @@ async function avvia(): Promise<void> {
     }
   };
 
+  const nonCollegato = (perche: string) => {
+    if (collegamentoFallito || sala?.collegato) return;
+    collegamentoFallito = true;
+    $('stato-sala').textContent = perche;
+    $('conto').textContent = '';
+    $('non-collegato').hidden = false;
+    $('giocatori-sala').textContent = '';
+  };
+
   const apriSala = async (host: boolean) => {
     mostra('sala');
+    salaApertaA = performance.now();
+    collegamentoFallito = false;
+    sceltaSala = null;
+    $('non-collegato').hidden = true;
     $('stato-sala').textContent = host ? 'Apro la partita…' : 'Mi collego alla partita…';
     $('invito').hidden = !host;
     $('si-parte').hidden = !host;
@@ -265,10 +282,17 @@ async function avvia(): Promise<void> {
       const stanza = parametri.get('stanza') ?? Math.random().toString(36).slice(2, 8);
       const t = LOCALE ? trasportoLocale(UNISCITI ?? stanza, UNISCITI) : await trasportoPeer(UNISCITI);
       sala = new Sala(t, host, mioNome);
+      if (sceltaSala) sala.scegli(sceltaSala); // toccata mentre il collegamento si apriva
     } catch {
-      $('stato-sala').textContent = 'Non riesco a collegarmi. Controlla la connessione e riprova.';
+      nonCollegato('Non riesco a collegarmi. Controlla la connessione e riprova.');
       return;
     }
+    sala.onErrore = (tipo) =>
+      nonCollegato(
+        tipo === 'peer-unavailable'
+          ? 'Questa partita non c’è più: fatti mandare un link nuovo.'
+          : 'Non riesco a collegarmi alla partita. Alcune reti del telefono bloccano il gioco fra amici: prova con il wifi.',
+      );
     if (host) {
       const link = new URL(location.href);
       link.search = '';
@@ -277,9 +301,10 @@ async function avvia(): Promise<void> {
       $<HTMLInputElement>('link').value = link.toString();
       $('stato-sala').textContent = 'Manda il link agli amici: hanno tempo fino allo zero per entrare e scegliere.';
     } else {
-      $('stato-sala').textContent = 'Scegli la tua creatura: si parte allo zero.';
+      $('stato-sala').textContent = 'Mi collego alla partita di chi ti ha invitato… intanto scegli la tua creatura.';
     }
     sala.onSala = () => {
+      if (!sala!.host && !collegamentoFallito) $('stato-sala').textContent = 'Ci sei! Scegli la tua creatura: si parte allo zero.';
       if (sala!.fase === 'sala') {
         livello = null;
         vista = null;
@@ -314,7 +339,16 @@ async function avvia(): Promise<void> {
   });
   carte.forEach((b) => b.addEventListener('click', () => iniziaDaSoli(b.dataset.tipo as Tipo)));
   amici.addEventListener('click', () => void apriSala(true));
-  carteSala.forEach((b) => b.addEventListener('click', () => sala?.scegli(b.dataset.tipo as Tipo)));
+  carteSala.forEach((b) =>
+    b.addEventListener('click', () => {
+      // risponde subito al tocco, anche se il collegamento non è ancora pronto: la scelta parte appena c'è
+      sceltaSala = b.dataset.tipo as Tipo;
+      carteSala.forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+      sala?.scegli(sceltaSala);
+    }),
+  );
+  $('riprova-sala').addEventListener('click', () => location.reload());
+  $('da-solo-sala').addEventListener('click', () => location.assign(location.pathname));
   $('si-parte').addEventListener('click', () => {
     if (sala?.host) preparaPartitaInRete(sala.parti());
   });
@@ -372,7 +406,11 @@ async function avvia(): Promise<void> {
     prima = ora;
 
     // sala: conto alla rovescia, e l'host fa partire quando scade
-    if (sala && sala.fase === 'sala') {
+    if (sala && sala.fase === 'sala' && !sala.collegato) {
+      $('conto').textContent = '';
+      if (performance.now() - salaApertaA > 15000)
+        nonCollegato('Non riesco a collegarmi alla partita. Alcune reti del telefono bloccano il gioco fra amici: prova con il wifi, oppure riprova.');
+    } else if (sala && sala.fase === 'sala') {
       const s = sala.secondiRimasti;
       $('conto').textContent = s > 0 ? `Si parte tra ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'Si parte!';
       if (sala.host && s === 0) preparaPartitaInRete(sala.parti());

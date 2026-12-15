@@ -46,13 +46,13 @@ await host.waitForSelector('#sala:not([hidden])');
 const link = await host.inputValue('#link');
 verifica(link.includes('unisciti=prova-test'), `host: c'è il link di invito (${link.replace(base, '/')})`);
 verifica(/Si parte tra 3:[0-3]\d/.test(await host.textContent('#conto')), `host: c'è il conto alla rovescia ("${await host.textContent('#conto')}")`);
-await host.click('#sala .carta[data-tipo="dino"]');
+await host.tap('#sala .carta[data-tipo="dino"]'); // tocchi veri, come sul telefono
 
 // Marta apre il link
 const amica = await entra('unisciti=prova-test&rete=locale', 'Marta');
 await amica.waitForSelector('#sala:not([hidden])');
 await amica.waitForFunction(() => window.__livello.sala()?.posti.length === 2, null, { timeout: 15000 });
-await amica.click('#sala .carta[data-tipo="unicorno"]');
+await amica.tap('#sala .carta[data-tipo="unicorno"]');
 await host.waitForFunction(() => window.__livello.sala()?.posti.some((p) => p.nome === 'Marta' && p.tipo === 'unicorno'), null, { timeout: 10000 });
 const righe = await host.locator('#posti li').allTextContents();
 verifica(righe.length === 2 && righe.some((r) => r.includes('Marta') && r.includes('Pony unicorno')), `host: nella sala si vede Marta con il pony (${righe.join(' | ')})`);
@@ -96,6 +96,19 @@ await amica.screenshot({ path: join(out, 'livello-1-in-due-amica.png') });
 await host.close();
 await amica.waitForSelector('#fine:not([hidden])', { timeout: 15000 }).catch(() => {});
 verifica(/uscito/.test(await amica.textContent('#titolo-fine')), `amica: le viene detto che chi ha aperto la partita è uscito`);
+
+// un amico che non riesce a collegarsi (rete che blocca, o partita sparita): il tocco risponde subito e dopo un po'
+// gli si dice cosa succede, con un'uscita
+const isolato = await entra('unisciti=nessuna-partita&rete=locale', 'Pia');
+await isolato.waitForSelector('#sala:not([hidden])');
+await isolato.tap('#sala .carta[data-tipo="dino"]');
+verifica((await isolato.getAttribute('#sala .carta[data-tipo="dino"]', 'aria-pressed')) === 'true', 'senza collegamento il tocco sulla creatura risponde subito');
+await isolato.waitForSelector('#non-collegato:not([hidden])', { timeout: 20000 }).catch(() => {});
+verifica(await isolato.locator('#non-collegato').isVisible(), `senza collegamento si spiega cosa succede ("${await isolato.textContent('#stato-sala')}") e si offrono Riprova e Gioca da solo`);
+await isolato.screenshot({ path: join(out, 'livello-1-non-collegato.png') });
+await isolato.tap('#da-solo-sala');
+await isolato.waitForSelector('#scelta:not([hidden]), #nome:not([hidden])', { timeout: 15000 }).catch(() => {});
+verifica(!(await isolato.url()).includes('unisciti'), 'con "Gioca da solo" si torna alla pagina normale');
 
 await browser.close();
 server.close();

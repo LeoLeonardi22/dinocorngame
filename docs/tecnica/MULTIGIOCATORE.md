@@ -43,6 +43,10 @@ Fatto in `app/src/rete/sala.ts`, pagina `livello-1/`. Test: `app/tests/livello-1
   vittoria in 40-50 s giocando bene; con i giocatori fermi la famiglia da sola perde. Regole in `eserciti()` e REGOLE.
 - **Anteprima del link**: la pagina ha i tag Open Graph con la copertina di Leo (`copertina/condivisione.jpg`), così
   il link mandato in chat si presenta con l'immagine.
+- **Se un amico non riesce a collegarsi** (2026-12-15, segnalato da Leo: "in sala non si può scegliere l'animale"):
+  il tocco sulla creatura risponde subito e la scelta parte appena il collegamento c'è; dopo 15 secondi senza risposta
+  (o se PeerJS dà errore) la sala lo dice e offre "Riprova" e "Gioca da solo". Causa probabile: reti mobili che
+  bloccano il collegamento diretto; il rimedio vero è un server TURN (gratis con un account, da decidere con Leo).
 - **Se chi ha aperto esce**, la partita finisce per tutti (battito: un ping al secondo, 5 secondi di silenzio).
 - **Come viaggiano i dati**: qui gli eserciti sono piccoli, quindi l'host fa girare il gioco e spedisce lo stato intero
   15 volte al secondo in forma compatta (file di numeri, senza i nomi dei campi): circa 12 kB/s per amico anche con

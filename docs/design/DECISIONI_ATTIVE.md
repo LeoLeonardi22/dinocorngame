@@ -29,6 +29,7 @@ Ultimo aggiornamento: 2026-12-15.
 - 2026-12-15: guida da dietro: telecamera sempre alle spalle; su avanti, destra gira a destra, giù indietro.
 
 ## Produzione
+- 2026-12-15: ponte TURN gratuito Open Relay (Metered) per chi non si collega dalla rete mobile; chiave nell'account di Leo.
 - 2026-12-15: si pianifica prima di produrre; sei fasi con cancelli.
 - 2026-12-15: prima piattaforma il browser (GitHub Pages); telefono e desktop dopo, stessa build.
 - 2026-12-15: Leo non scrive codice; Claude e gli agenti sì.

@@ -2,6 +2,7 @@
 // così si può cambiare il "tubo" (WebRTC fra telefoni, canale locale nei test) senza toccare la logica.
 
 import Peer, { type DataConnection } from 'peerjs';
+import { serverPonte } from './ponte';
 
 export interface Collegamento {
   id: string;
@@ -14,6 +15,8 @@ export interface Trasporto {
   onCollegato: (c: Collegamento) => void;
   onScollegato: (id: string) => void;
   onMessaggio: (da: string, dati: ArrayBuffer) => void;
+  /** qualcosa è andato storto dopo l'apertura (es. la partita non esiste più, rete che blocca) */
+  onErrore?: (tipo: string) => void;
   chiudi(): void;
 }
 
@@ -23,10 +26,11 @@ export const MAX_OSPITI = 5;
 /**
  * WebRTC con PeerJS: i browser si collegano direttamente fra loro.
  * Il server pubblico gratuito di PeerJS serve solo a farli incontrare (si scambiano l'indirizzo), poi i dati non passano da lì.
- * Limite noto: senza un server "TURN" alcune reti (certi operatori mobili) non riescono a collegarsi direttamente.
+ * Senza un server "TURN" alcune reti (certi operatori mobili) non riescono a collegarsi direttamente: per loro c'è il
+ * ponte di `ponte.ts`, quando è configurato.
  */
 export async function trasportoPeer(unisciti?: string): Promise<Trasporto> {
-  const peer = new Peer();
+  const peer = new Peer({ config: { iceServers: serverPonte() } });
   const codice = await new Promise<string>((ok, ko) => {
     peer.on('open', ok);
     peer.on('error', ko);
@@ -38,6 +42,7 @@ export async function trasportoPeer(unisciti?: string): Promise<Trasporto> {
     onMessaggio: () => {},
     chiudi: () => peer.destroy(),
   };
+  peer.on('error', (e: { type?: string }) => t.onErrore?.(e.type ?? 'errore'));
   const aggancia = (conn: DataConnection) => {
     conn.on('open', () => t.onCollegato({ id: conn.peer, invia: (d) => conn.send(d) }));
     conn.on('data', (d) => {

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="theme-color" content="#2a1840" />
+    <title>DinoCorn · Prova di volo</title>
+  </head>
+  <body>
+    <canvas id="scena" aria-label="Il deserto dall'alto: il DinoCorn alato, il sound system e l'orda di guardie"></canvas>
+
+    <header class="hud" hidden>
+      <div class="festa" aria-label="Il sound system">
+        <span class="etichetta">Festa</span>
+        <div class="barra" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-label="Quanto è intero il sound system"><i id="festa"></i></div>
+      </div>
+      <p class="conteggio" aria-live="off"><span id="convertite">0</span> di <span id="totale">0</span> guardie convertite · ondata <span id="ondata">1</span></p>
+    </header>
+    <p id="aiuto" class="aiuto" hidden>Tieni premuto <kbd>W A S D</kbd> o le frecce: viri, scendi in picchiata e spari l'arcobaleno</p>
+
+    <div id="tocco" class="tocco" hidden>
+      <div id="zona-levetta" class="zona-levetta" aria-label="Levetta: tieni premuto e trascina per volare e sparare">
+        <div id="levetta" class="levetta"><div id="pomello" class="pomello"></div></div>
+      </div>
+      <p class="aiuto aiuto-tocco">Tieni premuto e trascina: viri, picchi e spari l'arcobaleno</p>
+    </div>
+
+    <section id="inizio" class="schermo" aria-labelledby="titolo-inizio">
+      <h1 id="titolo-inizio">Prova di volo</h1>
+      <ol class="come-si-gioca">
+        <li><strong>Un'orda di guardie</strong> marcia sul sound system, a ondate sempre più grandi.</li>
+        <li id="come-guidare"><strong>Tieni il dito sullo schermo e trascinalo</strong>: a destra e a sinistra viri, in su scendi in picchiata, in giù risali.</li>
+        <li><strong>Mentre tieni premuto spari l'arcobaleno</strong>: dove tocca terra, le guardie si convertono. Più voli basso, più è preciso.</li>
+      </ol>
+      <button type="button" id="vola" class="carta largo primaria" disabled><strong>Vola</strong><span id="caricamento">Carico il DinoCorn alato…</span></button>
+    </section>
+
+    <section id="fine" class="schermo" hidden aria-live="polite">
+      <h1 id="titolo-fine"></h1>
+      <p id="testo-fine"></p>
+      <div class="carte">
+        <button type="button" id="rigioca" class="carta primaria"><strong>Rivola</strong></button>
+      </div>
+    </section>
+    <p id="versione" class="versione"></p>
+
+    <script type="module" src="../src/volo/main.ts"></script>
+  </body>
+</html>

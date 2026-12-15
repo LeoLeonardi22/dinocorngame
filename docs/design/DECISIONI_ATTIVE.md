@@ -27,6 +27,7 @@ Ultimo aggiornamento: 2026-12-15.
 - 2026-12-15: il sound system va difeso: smontato = sconfitta, guardie tutte convertite = vittoria.
 - 2026-12-15: si sceglie una creatura all'inizio e si resta quella; le altre le guida il gioco.
 - 2026-12-15: un solo comando: tenendo premuto si corre e intanto si spara dritto davanti; niente mira assistita.
+- 2026-12-15: volo con un dito: sempre avanti, destra/sinistra virano, su picchia, giù risale, premuto spara l'arcobaleno a terra.
 - 2026-12-15: guida da dietro: telecamera sempre alle spalle; su avanti, destra gira a destra, giù indietro.
 
 ## Produzione

@@ -50,8 +50,9 @@ function preparaTocco(): void {
     // la levetta compare sotto il pollice, dove tocca
     cx = e.clientX;
     cy = e.clientY;
-    base.style.left = `${cx - 56}px`;
-    base.style.top = `${cy - 56}px`;
+    const zonaR = zona.getBoundingClientRect(); // la levetta si posiziona dentro la zona, non nello schermo
+    base.style.left = `${cx - zonaR.left - 56}px`;
+    base.style.top = `${cy - zonaR.top - 56}px`;
     base.style.bottom = 'auto';
   });
   zona.addEventListener('pointermove', (e) => {
@@ -180,7 +181,8 @@ async function avvia(): Promise<void> {
       comandi.dirCamera = sc.dirCamera;
       aggiorna(l, comandi, dt);
     }
-    sc.disegna(l, dt);
+    const comanda = Math.hypot(comandi.mx, comandi.my) > 0.12;
+    sc.disegna(l, dt, !comanda);
     for (const e of l.eventi) if (e.tipo === 'sparo' && e.giocatore) colpiSparati++;
     l.eventi.length = 0;
     aggiornaHud(l);

@@ -193,7 +193,12 @@ export class ScenaLivello {
     this.renderer.setSize(window.innerWidth, window.innerHeight);
   }
 
-  disegna(l: Livello, dt: number): void {
+  /**
+   * segui = true: la telecamera si rimette piano dietro la creatura.
+   * segui = false (mentre si tiene premuto): la telecamera non gira, così "destra" sullo schermo resta destra.
+   * Se girasse insieme alla creatura, tenendo il dito a destra si girerebbe in tondo e sembrerebbe tutto al contrario.
+   */
+  disegna(l: Livello, dt: number, segui = true): void {
     // famiglia: saltella quando si muove (piccoli salti, come da progressione)
     l.creature.forEach((c, i) => {
       const f = this.figureCreature[i];
@@ -262,7 +267,7 @@ export class ScenaLivello {
     // telecamera in terza persona da dietro, che segue con calma la direzione della creatura
     const p = giocatore(l);
     const d = Math.atan2(Math.sin(p.dir - this.dirCamera), Math.cos(p.dir - this.dirCamera));
-    this.dirCamera += d * Math.min(1, dt * 2.5);
+    if (segui) this.dirCamera += d * Math.min(1, dt * 1.5);
     const verticale = this.camera.aspect < 1;
     const dietro = verticale ? 9 : 7;
     const alto = verticale ? 5 : 3.6;

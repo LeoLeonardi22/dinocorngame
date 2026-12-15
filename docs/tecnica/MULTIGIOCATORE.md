@@ -22,6 +22,10 @@ Con 40.000 guardie e 5 ospiti lo stato completo sarebbe circa 8 MB/s in uscita d
 **Proposta**: simulazione condivisa per gli eserciti (regole deterministiche, uguali in ogni browser), e si spediscono
 solo gli eventi (un colpo, una conversione, chi controlla quale creatura). Da confermare con la prova su più telefoni.
 
+**Prova vera di Leo (2026-12-15)**: 3 giocatori su 6, collegati con WebRTC, simulazione condivisa durante la prova
+automatica dell'host: 0,4 kB/s in uscita dall'host, 21 ms di ritardo. Funziona; resta da provare con 6 giocatori e
+fuori dalla stessa wifi.
+
 Rischio noto: senza un server TURN alcune reti (certi operatori mobili) non riescono a collegare due telefoni
 direttamente. Prima prova sulla stessa wifi.
 

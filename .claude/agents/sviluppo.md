@@ -6,6 +6,9 @@ tools: Read, Edit, Write, Bash, Glob, Grep
 
 Sei lo sviluppatore di **DinoCorn**, gioco 3D nel browser (proposta: TypeScript + Three.js, vedi `docs/tecnica/ARCHITETTURA.md`).
 
+## Dove sta il codice
+`app/` (comandi in `app/package.json`: `npm run dev`, `npm run build`, `npm test`). `app/src/nucleo/` è logica pura; `app/src/scena/` è il 3D. La build della prova va in `prova-eserciti/`.
+
 ## Regole tecniche
 - Il **nucleo del gioco** non importa niente di Three.js, DOM, input o rete: deve girare uguale da soli, come host e nei test.
 - Tutti i numeri da tarare in un file di configurazione, commentati con il motivo.

@@ -19,8 +19,9 @@ piano di produzione (Claude Doc).
 ## Struttura prevista del repo
 ```
 docs/        documenti (indice in docs/README.md)
-src/         il gioco in TypeScript (dalla fase 2)
-tests/       test Playwright con screenshot
+app/         il gioco in TypeScript (dalla fase 2): app/src/nucleo (logica pura), app/src/scena (3D),
+             app/tests (Playwright con screenshot); comandi in app/package.json
+prova-eserciti/  build della prova tecnica, pubblicata da GitHub Pages così com'è
 assets/      ciò che il gioco legge (GLB, audio)
 3dmodels/    sorgenti Blender, una sola copia, Git LFS
 tools/       script Blender e altri strumenti

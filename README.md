@@ -1,4 +1,4 @@
-> **Il progetto DinoCorn**: tutti i documenti (piano, decisioni, design, metodo, agenti) sono in [`docs/`](docs/README.md); le regole per Claude in [`CLAUDE.md`](CLAUDE.md). Qui sotto, il prototipo v1.
+> **Il progetto DinoCorn**: tutti i documenti (piano, decisioni, design, metodo, agenti) sono in [`docs/`](docs/README.md); le regole per Claude in [`CLAUDE.md`](CLAUDE.md). Prova tecnica degli eserciti: [`prova-eserciti/`](prova-eserciti/) (sorgente in `app/`). Qui sotto, il prototipo v1.
 
 # DinoCorn 3D · prototipo giocabile
 

@@ -16,3 +16,7 @@ cancellano. Il riassunto da leggere è `DECISIONI_ATTIVE.md`.
 | 2026-12-15 | Multigiocatore cooperativo, da 1 a 6 giocatori; sala d'attesa con link e tempo limite; anche da soli | Giocare con gli amici | Leo |
 | 2026-12-15 | Niente store e niente guadagni; nessun server a pagamento | Progetto libero | Leo |
 | 2026-12-15 | I modelli 3D li fa Claude con Blender, tramite script Python ripetibili come in Orbita | Leo non modella | Leo |
+| 2026-12-15 | Stile da RPG con un eroe (tipo Final Fantasy): creature definite, magie con scintille e glitter | Spettacolarità; la definizione si gestisce a livelli di distanza | Leo |
+| 2026-12-15 | Tavolozza dalle tre immagini di riferimento; superati i neon del prototipo v1 | Coerenza con i riferimenti | Leo |
+| 2026-12-15 | Le guardie convertite si trasformano del tutto: della divisa non resta niente | Scelta di stile | Leo |
+| 2026-12-15 | DinoCorn non deve mai sembrare un gioco di draghi | Identità: ali piumate, corno da unicorno, niente fuoco | Leo |

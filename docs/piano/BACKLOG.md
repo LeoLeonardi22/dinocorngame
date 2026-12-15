@@ -13,7 +13,7 @@ Stati: ✅ fatto · ▶ prossimo · ○ in fila · 👤 serve una scelta di Leo 
 ## 2. Prossimo — chiudere le Fondamenta
 | | Cosa | Chi | Note |
 |---|---|---|---|
-| 👤 | Validare la bibbia artistica (`../design/ART_BIBLE.md`): tavolozza, forme, cosa evitare | Leo con `direzione-artistica` | Le domande sono in fondo al file |
+| ✅ | Bibbia artistica: le quattro scelte di fondo decise da Leo il 2026-12-15 | Leo | Restano *(proposta)* le regole "mai draghi" e la tavolozza in token |
 | 👤 | Validare le regole di crescita del prototipo (guardie = 4 × 1,35^(n−1), DinoCorn alato ogni 3 livelli, scudi dal 3, camionette dal 5) | Leo | Ipotesi di Claude, mai confermate |
 | ▶ | Libreria Figma: variabili di colore e spaziatura con gli stessi nomi dei token CSS del prototipo | Leo con `ux-ui` | Serve l'app desktop di Figma e il server MCP di Figma (Dev Mode) |
 | ○ | Collegare Blender: Blender installato sul Mac, add-on del connettore di Blender Lab | Leo | Per la fase 2 bastano forme semplici; serve dalla fase 3 |
@@ -27,5 +27,6 @@ Stati: ✅ fatto · ▶ prossimo · ○ in fila · 👤 serve una scelta di Leo 
 | ○ | Scena di prova: terreno, un DinoCorn, esercito di guardie con instancing e animazione su GPU, contatore di fps e creature | Misure sul Mac e sull'iPhone di Leo |
 | ○ | Prova di rete: due browser, un host che simula, l'altro che riceve lo stato a gruppi | WebRTC; misura dei dati al secondo |
 | ○ | Stessa prova, ridotta, in Godot 4.7 | Solo per confronto |
+| ○ | Una creatura "eroe" a piena definizione da RPG, per verificare qualità del modello e costo sull'iPhone | Catena da provare: scheda della creatura con Midjourney (Leo), modello di base da immagine a 3D, rifinitura in Blender (`../tecnica/ARCHITETTURA.md`) |
 | ○ | Test Playwright con screenshot e la domanda "si vede, si capisce?" | Anche in automatico su GitHub |
 | 👤 | Scelta del motore, con i numeri della prova | Leo |

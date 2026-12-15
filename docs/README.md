@@ -13,7 +13,7 @@ Aggiornato il 2026-12-15 (fase Fondamenta).
 - **GAME_DESIGN.md** — la visione e le regole del gioco oggi.
 - **DECISIONI_ATTIVE.md** — le decisioni valide, una riga ciascuna: da leggere per prima.
 - **DECISIONS.md** — ogni decisione con data, motivo e chi l'ha presa (si aggiunge in fondo).
-- **ART_BIBLE.md** — la bibbia artistica, bozza da validare con Leo.
+- **ART_BIBLE.md** — la bibbia artistica: decisioni di Leo sullo stile e tavolozza.
 
 ## tecnica/ — come è costruito
 - **ARCHITETTURA.md** — stack, struttura del codice, involucri per le piattaforme.

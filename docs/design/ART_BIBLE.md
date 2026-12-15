@@ -1,51 +1,79 @@
-# Bibbia artistica di DinoCorn — BOZZA da validare con Leo
+# Bibbia artistica di DinoCorn
 
-Stato: bozza scritta da Claude il 2026-12-15, raccogliendo il concept, le tre immagini di riferimento di Leo e i
-token del prototipo. **Nulla qui è deciso** finché Leo non lo conferma; le domande sono in fondo.
+Stato al 2026-12-15: le quattro scelte di fondo sono **decise da Leo** (sezione 1). Il resto è una proposta di Claude
+costruita su quelle scelte e sulle tre immagini di riferimento; ciò che non è ancora confermato è segnato *(proposta)*.
 
-## 1. Il tono in una frase
-Una festa psichedelica e tenerissima che vince contro un esercito grigio: colore, luce e musica che si allargano su
-deserti e montagne.
+## 1. Decisioni di Leo (2026-12-15)
+| Tema | Decisione |
+|---|---|
+| Definizione | Come un RPG con un eroe, stile Final Fantasy: creature ricche e definite, magie piene di scintille e glitter, laser spettacolari |
+| Tavolozza | Quella delle tre immagini di riferimento |
+| Guardie convertite | Trasformazione completa: della divisa non resta niente |
+| Cosa non deve mai sembrare | **Draghi** |
 
-## 2. Contrasto fra i due eserciti
-| | DinoCorn e convertiti | Guardie |
+## 2. Il tono in una frase
+Una festa psichedelica e tenerissima che vince contro un esercito grigio, raccontata con la spettacolarità di un RPG
+fantasy: luce, glitter e musica che si allargano su deserti, montagne e isole di cristallo.
+
+## 3. Mai draghi: come si evita
+Il rischio è reale: un dinosauro con le ali e un corno può sembrare un drago. Regole *(proposta)*:
+- **Ali sempre piumate**, bianche, rosa e oro come nei riferimenti; mai ali da pipistrello con la membrana.
+- **Corno da unicorno** a spirale dorata sulla fronte; mai corna ricurve all'indietro né creste spinose sulla testa.
+- **Criniera arcobaleno** e muso sorridente, occhi grandi; mai fauci aperte minacciose, mai fuoco dalla bocca.
+- I colpi escono dagli **occhi** o dai cannoni di cristallo, come raggi e stelline: mai fiamme.
+- Pose da festa (saltelli, danza, volo morbido), mai pose da predatore.
+
+## 4. Definizione: un eroe da RPG in un esercito enorme
+La definizione da RPG e le battaglie con migliaia di creature tirano in direzioni opposte. La soluzione *(proposta)* è
+a livelli, come fanno i giochi con grandi eserciti:
+- **La tua creatura e quelle vicine**: modello ricco, scaglie iridescenti, piume, gioielli e finimenti d'oro, cristalli
+  che brillano, scintille e glitter nelle magie.
+- **L'esercito a media distanza**: stesse forme, meno dettagli, stessi colori.
+- **L'esercito lontano**: sagome e luci, riconoscibili dal colore.
+- Gli effetti (glitter, scintille, raggi arcobaleno) sono **particelle sulla GPU**: costano poco anche se sono tante.
+La prova tecnica (fase 2) verifica anche una creatura "eroe" a piena definizione sull'iPhone.
+
+**Rischio dichiarato**: modelli da RPG sono difficili da ottenere solo con script Python in Blender, come in Orbita.
+Nella fase 2 si prova una creatura eroe; se la qualità non basta, servirà un'altra fonte per i modelli base (da
+decidere con Leo).
+
+## 5. Tavolozza (dalle immagini di riferimento)
+Colori misurati dalle tre immagini (raggruppamento automatico dei pixel, 2026-12-15); oro e acqua scelti a occhio,
+perché nelle immagini sono piccoli dettagli luminosi. Nomi dei token da usare uguali in Figma e nel CSS *(proposta)*.
+
+| Token | Valore | Dove si vede nei riferimenti | Uso |
+|---|---|---|---|
+| `--c-notte` | #2a1840 | Cielo stellato più scuro (scurito per il contrasto del testo) | Fondo dell'interfaccia |
+| `--c-cielo` | #5a3a6a | Cielo viola e ombre | Cielo, ombre |
+| `--c-cristallo` | #795fb0 | Cristalli e castelli | Cristalli, mondo |
+| `--c-lavanda` | #a69eda | Nebbie, lontananza | Atmosfera, testo secondario |
+| `--c-magenta` | #c848b9 | Criniere, fiori, luci dei cannoni | Accento forte, colpi |
+| `--c-rosa` | #e693d7 | Pony, piume, cielo d'alba | Famiglia, interfaccia |
+| `--c-perla` | #f2dae2 | Piume bianche, pelo | Testo principale, luci |
+| `--c-alba` | #f1bc9b | Luce calda dell'orizzonte | Luce, riflessi caldi |
+| `--c-oro` | #e8b04a | Corni, finimenti, gioielli | Corni, bordi preziosi, punteggi |
+| `--c-acqua` | #8fe3e6 | Scaglie iridescenti, criniere | Iridescenze, energia |
+| `--c-terra` | #462622 | Rocce, terreno | Suolo |
+| `--c-guardia` | #6b6f7a | — (dal concept: grigie e desaturate) | Guardie |
+| `--c-guardia-scura` | #3c4048 | — | Divise, mezzi delle guardie |
+
+I token del prototipo v1 (`--c-neon-pink`, `--c-neon-cyan`, `--c-neon-lime`) sono superati da questa tavolozza: il
+lime non c'è nei riferimenti.
+
+## 6. Contrasto fra i due eserciti
+| | Famiglia DinoCorn | Guardie |
 |---|---|---|
-| Colori | Neon saturi: rosa, ciano, lime, viola; oro sui corni | Blu notte, grigi, nero opaco |
-| Luce | Emettono luce (occhi, corni, cristalli, laser) | Non emettono luce, riflettono poco |
-| Forme | Tonde, morbide, curve, piastre di cristallo | Squadrate, rigide, caschi e scudi |
-| Movimento | Saltellano, ballano a tempo | Marciano in riga |
-La conversione è il passaggio visibile da una colonna all'altra: la guardia si "ammorbidisce" e si colora.
+| Colori | Rosa, magenta, perla, oro, acqua, cristallo | Grigi desaturati |
+| Luce | Emettono luce: occhi, corni, cristalli, glitter | Non emettono luce |
+| Forme | Tonde, piumate, cristalli, finimenti d'oro | Squadrate, rigide, caschi e scudi |
+| Movimento | Saltellano, ballano, volano morbide | Marciano in riga |
+La conversione è una **trasformazione completa** (decisa da Leo): un'esplosione di glitter e la guardia grigia diventa
+drag queen, ragazzo con harness o hippie, senza traccia della divisa.
 
-## 3. Riferimenti di Leo
-Ibridi alati con corni dorati e piastre di cristallo; isole fluttuanti; castelli di cristallo; galassia; cannoni laser
-sulla schiena. Le immagini sono nel concept: https://claude.ai/artifact/5uaaJhYLgmqpdqHszn68aU
-
-## 4. Tavolozza (i token del prototipo, da portare in Figma con gli stessi nomi)
-| Token | Valore | Uso |
-|---|---|---|
-| `--c-night` | #120a24 | Cielo e fondo dell'interfaccia |
-| `--c-ink` | #f6f0ff | Testo |
-| `--c-muted` | #b9a8de | Testo secondario |
-| `--c-neon-pink` | #ff4fd8 | Famiglia, colpi, accento principale |
-| `--c-neon-cyan` | #3ff2ff | Famiglia, cristalli |
-| `--c-neon-lime` | #b6ff3b | Energia del sound system |
-| `--c-guard` | #2b3a67 | Guardie |
-| `--c-surface` | rgba(24, 12, 48, 0.82) | Pannelli dell'interfaccia |
-Spaziature: `--space-1` 4px, `--space-2` 8px, `--space-3` 16px, `--space-4` 24px.
-
-## 5. Stile 3D (proposta)
-- Low poly con colori piatti e parti luminose, come il prototipo: leggero per eserciti enormi e coerente fra
-  creature generate da script.
-- Le creature di una tipologia condividono lo scheletro e variano per proporzioni, colori e accessori: varietà senza
-  modelli nuovi.
-- Da lontano bastano sagome riconoscibili dal colore e dalla luce.
-
-## 6. Interfaccia
-- Testo vero in HTML sopra il 3D, leggibile sul telefono; contrasto almeno AA (verifica con `accessibility-review`).
+## 7. Interfaccia
+- Testo vero in HTML sopra il 3D, leggibile sul telefono; contrasto almeno AA (`accessibility-review`).
+- Pannelli scuri (`--c-notte`) con bordi d'oro sottili, come i finimenti delle creature *(proposta)*.
 - Componenti disegnati in Figma, collegati al codice con Code Connect.
 
-## Domande per Leo
-- [ ] Low poly con luci neon ti va, o vuoi qualcosa di più dettagliato o più "dipinto"?
-- [ ] La tavolozza del prototipo è giusta come base?
-- [ ] Le guardie convertite tengono qualcosa della divisa (un casco decorato, un manganello di fiori) o cambiano del tutto?
-- [ ] Cosa **non** deve mai sembrare DinoCorn (un gioco per bambini piccoli? un gioco di guerra?)
+## 8. Originalità
+Design nostri: i piccoli unicorni colorati non devono somigliare a personaggi di franchise esistenti (dal concept).

@@ -2,8 +2,9 @@
 // Niente Three.js qui dentro: così le regole si provano da sole e domani girano uguali per tutti i giocatori.
 //
 // Decisioni di Leo (2026-12-15): il sound system va difeso (le guardie lo smontano = sconfitta, tutte convertite =
-// vittoria); si sceglie una creatura all'inizio e si resta quella, le altre le guida il gioco; sul telefono levetta e
-// tasto "stelline" con mira assistita.
+// vittoria); si sceglie una creatura all'inizio e si resta quella, le altre le guida il gioco.
+// Comandi (Leo, 2026-12-15, seconda versione): un solo comando. Tenendo premuto la creatura va dove punti e intanto
+// spara dritto davanti a sé; niente tasto separato e niente mira assistita.
 // Assi: x a destra, z in avanti; una direzione "dir" guarda verso (sin dir, cos dir). Il sound system sta in (0, 0).
 
 export type Tipo = 'dino' | 'unicorno';
@@ -48,7 +49,6 @@ export interface Comandi {
   /** levetta o tasti: x a destra, y in avanti, rispetto alla telecamera; lunghezza fino a 1 */
   mx: number;
   my: number;
-  spara: boolean;
   /** direzione della telecamera (dove "avanti" punta), per tradurre la levetta */
   dirCamera: number;
 }
@@ -69,7 +69,7 @@ export const REGOLE = {
   velColpo: 24,
   vitaColpo: 1.3,
   conversionePerColpo: 0.2, // 5 colpi per convertire
-  conoMira: 0.6, // radianti: la mira assistita aiuta dentro questo cono
+  conoMira: 0.6, // radianti: solo per le creature guidate dal gioco, che scelgono chi mirare
   distanzaMira: 30,
   distanzaAiutanti: 11,
   raggioColpo: 0.9,
@@ -85,7 +85,7 @@ export interface Livello {
   esito: Esito;
   t: number;
   /** eventi del fotogramma, per suoni ed effetti: la grafica li legge e li svuota */
-  eventi: { tipo: 'colpo' | 'conversione' | 'sparo'; x: number; z: number; variante?: number; chi?: Tipo }[];
+  eventi: { tipo: 'colpo' | 'conversione' | 'sparo'; x: number; z: number; variante?: number; chi?: Tipo; giocatore?: boolean }[];
 }
 
 const VARIANTI = 3;
@@ -139,7 +139,8 @@ export function bersaglio(l: Livello, x: number, z: number, dir: number, cono = 
 }
 
 function spara(l: Livello, c: Creatura): void {
-  const i = bersaglio(l, c.x, c.z, c.dir);
+  // il giocatore spara dritto davanti a sé, senza aiuti; gli aiutanti mirano la guardia che hanno davanti
+  const i = c.giocatore ? -1 : bersaglio(l, c.x, c.z, c.dir);
   let dir = c.dir;
   if (i >= 0) dir = Math.atan2(l.guardie[i].x - c.x, l.guardie[i].z - c.z);
   const ox = Math.sin(c.dir) * 0.8;
@@ -156,7 +157,7 @@ function spara(l: Livello, c: Creatura): void {
     forza: c.giocatore ? REGOLE.conversionePerColpo : REGOLE.forzaAiutanti,
   });
   c.ricarica = c.giocatore ? REGOLE.cadenzaGiocatore : REGOLE.cadenzaAiutanti;
-  l.eventi.push({ tipo: 'sparo', x: c.x, z: c.z, chi: c.tipo });
+  l.eventi.push({ tipo: 'sparo', x: c.x, z: c.z, chi: c.tipo, giocatore: c.giocatore });
 }
 
 function muoviGiocatore(l: Livello, c: Creatura, k: Comandi, dt: number): void {
@@ -168,12 +169,9 @@ function muoviGiocatore(l: Livello, c: Creatura, k: Comandi, dt: number): void {
     giraVerso(c, voluta, dt);
     c.x += Math.sin(voluta) * REGOLE.velCreatura * forza * dt;
     c.z += Math.cos(voluta) * REGOLE.velCreatura * forza * dt;
-  } else if (k.spara) {
-    // fermo e spara: si gira da solo verso la guardia più vicina davanti a sé (mira assistita)
-    const i = bersaglio(l, c.x, c.z, c.dir, 1.4);
-    if (i >= 0) giraVerso(c, Math.atan2(l.guardie[i].x - c.x, l.guardie[i].z - c.z), dt);
   }
-  if (k.spara && c.ricarica <= 0 && l.esito === 'gioco') spara(l, c);
+  // un solo comando: mentre si muove, spara
+  if (c.inMoto && c.ricarica <= 0 && l.esito === 'gioco') spara(l, c);
 }
 
 function muoviAiutante(l: Livello, c: Creatura, indice: number, dt: number): void {

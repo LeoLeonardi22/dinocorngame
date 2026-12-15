@@ -35,7 +35,8 @@ Stati: ✅ fatto · ▶ prossimo · ○ in fila · 👤 serve una scelta di Leo 
 | | Cosa | Note |
 |---|---|---|
 | ✅ | Pacchetto 1: scelta della creatura, deserto, sound system, 2 dinosauri e 2 unicorni contro 4 guardie, bolle e stelline, conversione in drag queen, ragazzo con harness, hippie; vittoria e sconfitta; levetta e tasto magia | `livello-1/` (sorgente `app/livello-1/`, `app/src/livello1/`, regole in `app/src/nucleo/livello.ts`); modelli da `3dmodels/famiglia/livello1.py`. Test: `app/tests/livello-1.test.mjs` |
-| ▶ | Prova di Leo sul telefono del pacchetto 1 | Si capisce cosa fare? I comandi sono comodi? |
+| ✅ | Prova di Leo sul telefono del pacchetto 1 | Esito: comandi unificati (correre = sparare), senza mira assistita |
+| ▶ | Prova di Leo del comando unico | |
 | ○ | Suoni e musica che cresce con la festa | Agente `audio` |
 | ○ | HUD e schermate disegnati da Leo in Figma | Agente `ux-ui` |
 | ○ | Sala d'attesa con link e tempo limite, gioco in due | Riusa la rete della prova (`app/src/rete/`) |

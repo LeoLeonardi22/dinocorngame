@@ -22,3 +22,6 @@ cancellano. Il riassunto da leggere è `DECISIONI_ATTIVE.md`.
 | 2026-12-15 | DinoCorn non deve mai sembrare un gioco di draghi | Identità: ali piumate, corno da unicorno, niente fuoco | Leo |
 | 2026-12-15 | Motore confermato: web, TypeScript + Three.js; niente confronto con Godot | L'iPhone di Leo ha retto 50.001 creature al 97% sopra 30 fps con WebGPU (`../tecnica/PRESTAZIONI.md`) | Leo |
 | 2026-12-15 | Niente strumenti a pagamento per i modelli: i modelli di base li fa l'agente con script Blender | Meshy chiede un abbonamento; vale la regola niente spese | Leo |
+| 2026-12-15 | Livello 1: il sound system va difeso; se le guardie lo smontano si perde, se sono tutte convertite si vince | Dà un motivo per muoversi e una tensione | Leo |
+| 2026-12-15 | Si sceglie una creatura all'inizio e si resta quella; le altre le guida il gioco | Scelta di Leo (opzione b) | Leo |
+| 2026-12-15 | Sul telefono: levetta a sinistra, tasto "magia" a destra, mira assistita verso la guardia davanti | Comandi semplici per chi gioca col pollice | Leo |

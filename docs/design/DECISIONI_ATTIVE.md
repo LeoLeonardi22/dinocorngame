@@ -1,0 +1,25 @@
+# Decisioni attive (riassunto)
+
+Riassunto per lavorare; il testo completo e i motivi sono in `DECISIONS.md`.
+Regola: chi aggiunge una decisione in `DECISIONS.md` aggiunge la sua riga qui e sposta quella superata in "Superate".
+Ultimo aggiornamento: 2026-12-15.
+
+## Mondo e famiglia
+- 2026-12-15: famiglia queer e pacifista dal futuro; si converte, non si uccide mai.
+- 2026-12-15: tre rami della famiglia: dinosauri, unicorni e derivati, DinoCorn ibridi.
+- 2026-12-15: tipologie, non personaggi numerati; due eserciti che crescono a ogni livello, in modo generativo.
+
+## Gioco
+- 2026-12-15: 3D vero, prima persona o terza da dietro.
+- 2026-12-15: cooperativo da 1 a 6 giocatori; sala d'attesa con link e tempo limite; anche da soli.
+
+## Produzione
+- 2026-12-15: si pianifica prima di produrre; sei fasi con cancelli.
+- 2026-12-15: prima piattaforma il browser (GitHub Pages); telefono e desktop dopo, stessa build.
+- 2026-12-15: Leo non scrive codice; Claude e gli agenti sì.
+- 2026-12-15: niente store, niente guadagni, niente server a pagamento.
+- 2026-12-15: modelli 3D fatti da Claude con Blender e script Python.
+- 2026-12-15 (proposta, da confermare dopo la fase 2): TypeScript + Three.js; Godot come ripiego.
+
+## Superate
+- 2026-12-15: vista dall'alto 2D (sostituita dal 3D vero).
